@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261202-1';
+const IMG_VERSION = '20261202-2';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -1577,10 +1577,10 @@ function renderWeddingEnvelopeGallery() {
 
 // Hardbound Notepads: two independent design sliders using existing envelope card styling.
 const HARDBOUND_GROUPS = [
-  {title:'Pastel Reverie', codes:['HBNF_01','HBNF_02','HBNF_03','HBNF_04','HBNF_05','HBNF_06','HBNF_07','HBNF_08']},
-  {title:'Modern Frontier', codes:['HBNM_01','HBNM_02','HBNM_03','HBNM_04','HBNM_05','HBNM_06']},
   {title:'Floral', codes:['HBNF_09','HBNF_10','HBNF_11','HBNF_12','HBNF_13']},
-  {title:'Zen', codes:['HBNM_07','HBNM_08','HBNM_09','HBNM_10','HBNM_11']}
+  {title:'Zen', codes:['HBNM_07','HBNM_08','HBNM_09','HBNM_10','HBNM_11']},
+  {title:'Pastel Reverie', codes:['HBNF_01','HBNF_02','HBNF_03','HBNF_04','HBNF_05','HBNF_06','HBNF_07','HBNF_08']},
+  {title:'Modern Frontier', codes:['HBNM_01','HBNM_02','HBNM_03','HBNM_04','HBNM_05','HBNM_06']}
 ];
 const HARDBOUND_TITLES = {
   HBNF_01:'Pink Petals', HBNF_02:'Pastel Bloom', HBNF_03:'Blue Serenity', HBNF_04:'Peach Blossom',

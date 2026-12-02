@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261126-7';
+const IMG_VERSION = '20261202-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -1578,13 +1578,17 @@ function renderWeddingEnvelopeGallery() {
 // Hardbound Notepads: two independent design sliders using existing envelope card styling.
 const HARDBOUND_GROUPS = [
   {title:'Pastel Reverie', codes:['HBNF_01','HBNF_02','HBNF_03','HBNF_04','HBNF_05','HBNF_06','HBNF_07','HBNF_08']},
-  {title:'Modern Frontier', codes:['HBNM_01','HBNM_02','HBNM_03','HBNM_04','HBNM_05','HBNM_06']}
+  {title:'Modern Frontier', codes:['HBNM_01','HBNM_02','HBNM_03','HBNM_04','HBNM_05','HBNM_06']},
+  {title:'Floral', codes:['HBNF_09','HBNF_10','HBNF_11','HBNF_12','HBNF_13']},
+  {title:'Zen', codes:['HBNM_07','HBNM_08','HBNM_09','HBNM_10','HBNM_11']}
 ];
 const HARDBOUND_TITLES = {
   HBNF_01:'Pink Petals', HBNF_02:'Pastel Bloom', HBNF_03:'Blue Serenity', HBNF_04:'Peach Blossom',
   HBNF_05:'Lavender Mist', HBNF_06:'Golden Sage', HBNF_07:'Vibrant Waves', HBNF_08:'Retro Pop',
   HBNM_01:'Wild Wolf', HBNM_02:'Ocean Depths', HBNM_03:'Forest Edge',
-  HBNM_04:'Copper Ridge', HBNM_05:'Emerald Horizon', HBNM_06:'Royal Eclipse'
+  HBNM_04:'Copper Ridge', HBNM_05:'Emerald Horizon', HBNM_06:'Royal Eclipse',
+  HBNF_09:'Tulip Garden', HBNF_10:'Fern Whisper', HBNF_11:'Blossom Sky', HBNF_12:'Rainbow Bloom', HBNF_13:'Poppy Meadow',
+  HBNM_07:'Quiet Monk', HBNM_08:'Summit Walker', HBNM_09:'Crimson Katana', HBNM_10:'Still Water', HBNM_11:'Misty Pagoda'
 };
 function renderHardboundGallery() {
   if (!DOM.productGalleryGrid) return;

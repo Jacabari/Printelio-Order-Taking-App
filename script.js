@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261205-2';
+const IMG_VERSION = '20261205-3';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -2634,11 +2634,16 @@ function computeOrderTotals() {
 // ----------------------------------------------------------------------------
 const NOTECARDS_PER_PACK = 24;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-// Short form, e.g. "2 packs (48 pcs)", "2 notepads", "2 pcs".
-function qtyText(item, qty) {
-  if (item.categoryKey === 'notecards') return `${plural(qty, 'pack')} (${qty * (item.cardCount || NOTECARDS_PER_PACK)} pcs)`;
+// Count only, used beside a name, e.g. "2 packs", "2 notepads", "2 pcs".
+function qtyCount(item, qty) {
+  if (item.categoryKey === 'notecards') return plural(qty, 'pack');
   if (item.categoryKey === 'envelopes') return plural(qty, 'pc');
   return plural(qty, 'notepad');
+}
+// Short form, which also gives the cards in the packs, e.g. "2 packs (48 pcs)".
+function qtyText(item, qty) {
+  if (item.categoryKey === 'notecards') return `${qtyCount(item, qty)} (${qty * (item.cardCount || NOTECARDS_PER_PACK)} pcs)`;
+  return qtyCount(item, qty);
 }
 // Full form, which also says what is inside a notepad, e.g. "2 notepads (30 sheets each)".
 function qtyTextFull(item, qty) {
@@ -2763,7 +2768,7 @@ function renderCart() {
       return `
         <li class="cart-name-row">
           ${labelHtml}
-          <span class="cart-name-qty">${qtyText(line, line.quantity)}</span>
+          ${group.items.length > 1 ? `<span class="cart-name-qty">${qtyCount(line, line.quantity)}</span>` : ''}
           <span class="cart-name-sub">${peso(line.subtotal)}</span>
           <button type="button" class="cart-name-remove" onclick="window.removeCartItem('${line.id}')" title="Remove this name" aria-label="Remove ${escapeHtml(label || 'this line')}">✕</button>
         </li>`;
@@ -2901,10 +2906,15 @@ function generateReferenceNumber() {
 function orderGroupNamesText(group) {
   const named = group.items.filter(line => cartItemNameLabel(line));
   if (named.length === 0) return '';
-  return group.items.map(line => {
-    const label = cartItemNameLabel(line) || 'No name';
-    return `${label}: ${qtyText(line, line.quantity)}`;
-  }).join('; ');
+  if (group.items.length === 1) return cartItemNameLabel(named[0]);
+  return group.items.map(line => `${cartItemNameLabel(line) || 'No name'}: ${qtyCount(line, line.quantity)}`).join('; ');
+}
+// The same names for the checkout list, order summary and order image: one per line.
+function orderGroupNameLines(group) {
+  const named = group.items.filter(line => cartItemNameLabel(line));
+  if (named.length === 0) return [];
+  if (group.items.length === 1) return [`Name: ${cartItemNameLabel(named[0])}`];
+  return group.items.map(line => `${cartItemNameLabel(line) || 'No name'} · ${qtyCount(line, line.quantity)}`);
 }
 
 // What is in the order, one entry per design (checkout list, order summary and order image).
@@ -2915,7 +2925,7 @@ function orderLines() {
     return {
       title: item.sizeName,
       design: `${item.designCode}${title ? ' · ' + title : ''}`,
-      names: orderGroupNamesText(group),
+      nameLines: orderGroupNameLines(group),
       qtyText: qtyTextFull(item, group.quantity),
       amount: group.subtotal
     };
@@ -2927,7 +2937,7 @@ function orderListHtml(lines) {
       <div class="order-list-main"><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.design)}</span></div>
       <span class="order-list-amount">${peso(line.amount)}</span>
       <div class="order-list-qty">${escapeHtml(line.qtyText)}</div>
-      ${line.names ? `<div class="order-list-names">${escapeHtml(line.names)}</div>` : ''}
+      ${line.nameLines.map(name => `<div class="order-list-names">${escapeHtml(name)}</div>`).join('')}
     </li>`).join('')}</ul>`;
 }
 
@@ -3130,7 +3140,7 @@ function drawOrderSummaryCanvas(order, logoImg) {
     text('AMOUNT', amtX, y, `800 22px ${S}`, BLACK, 'right');
     y += 38; rule(y); y += 18;
     const allLines = order.lines.concat(order.freeItems.map(it => ({
-      title: `FREE ${it.name}`, design: 'Christmas freebie · we will message you for names/designs', names: '', qtyText: it.count, amount: 0
+      title: `FREE ${it.name}`, design: 'Christmas freebie · we will message you for names/designs', nameLines: [], qtyText: it.count, amount: 0
     })));
     allLines.forEach((line, i) => {
       const titleLines = wrap(ctx, `${i + 1}. ${line.title}`, `700 27px ${S}`, itemW);
@@ -3138,10 +3148,10 @@ function drawOrderSummaryCanvas(order, logoImg) {
       titleLines.forEach((ln, j) => text(ln, PAD, y + j * 36, `700 27px ${S}`, BLACK));
       y += titleLines.length * 36;
       wrap(ctx, line.design, `500 23px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `500 23px ${S}`, GREY); y += 32; });
-      wrap(ctx, `Quantity: ${line.qtyText}`, `800 24px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `800 24px ${S}`, BLACK); y += 34; });
-      if (line.names) {
-        wrap(ctx, `Names: ${line.names}`, `600 23px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `600 23px ${S}`, BLACK); y += 32; });
-      }
+      wrap(ctx, line.qtyText, `800 24px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `800 24px ${S}`, BLACK); y += 34; });
+      line.nameLines.forEach(name => {
+        wrap(ctx, name, `500 23px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `500 23px ${S}`, BLACK); y += 32; });
+      });
       y += 14; rule(y); y += 18;
     });
 

@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261205-1';
+const IMG_VERSION = '20261205-2';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -31,11 +31,11 @@ const PROMO_END_DATE = new Date('2026-12-12T23:59:59+08:00'); // Dec 12, 2026, 1
 // The two freebie sets. The keys must match PROMO_SETS in the Apps Script.
 const PROMO_SETS = {
   cards: [
-    { qty: 12, unit: 'pcs', name: '2×3.5 notecards', label: '12 notecards (2×3.5)' }
+    { qty: 12, unit: 'pcs', name: '2×3.5 notecards', label: '12 pcs 2×3.5 notecards', count: '12 pcs' }
   ],
   bonus: [
-    { qty: 8, unit: 'pcs', name: '4×3 notecards', label: '8 notecards (4×3)' },
-    { qty: 1, unit: '', name: 'A6 notepad', label: '1 A6 notepad (30 sheets)' }
+    { qty: 8, unit: 'pcs', name: '4×3 notecards', label: '8 pcs 4×3 notecards', count: '8 pcs' },
+    { qty: 1, unit: '', name: 'A6 notepad', label: '1 A6 notepad (30 sheets)', count: '1 notepad (30 sheets)' }
   ]
 };
 const PROMO_TIERS = [
@@ -116,13 +116,13 @@ const CATEGORY_SPECS = {
   },
   '2x3.5': {
     title: '2 × 3.5 in Notecards (Portrait)',
-    specText: '2 × 3.5 in · 24 pcs a pack · 220 gsm · your name is free',
+    specText: '2 × 3.5 in · 24 pcs per pack · 220 gsm · your name is free',
     price: 89.00,
     catalog: 'notecards'
   },
   '4x3': {
     title: '4 × 3 in Notecards (Landscape)',
-    specText: '4 × 3 in · 24 pcs a pack · 220 gsm · your name is free',
+    specText: '4 × 3 in · 24 pcs per pack · 220 gsm · your name is free',
     price: 129.00,
     catalog: 'notecards'
   }
@@ -1587,7 +1587,7 @@ function renderWeddingEnvelopeGallery() {
       const tip = paperPcs < ENVELOPE_BULK_MIN
         ? ` Tip: add ${ENVELOPE_BULK_MIN - paperPcs} more envelopes to pay ₱${ENVELOPE_BULK_PRICES[paper]} each instead of ₱${ENVELOPE_PRICES[paper]}.`
         : ` 5+ price applied: ₱${ENVELOPE_BULK_PRICES[paper]} each.`;
-      showToast(`Added: ${count} × ${WEDDING_ENVELOPE_TITLES[code]} (${code}) for "${names}".${tip}`);
+      showAddedToast({ categoryKey:'envelopes' }, count, WEDDING_ENVELOPE_TITLES[code], code, names, tip);
       readyForAnotherName(addBtn, card.querySelector('.wme-names'));
       updateEnvelopePrice();
     });
@@ -1639,7 +1639,7 @@ function renderHardboundGallery() {
         <p class="wme-error" role="alert" hidden></p>
       </div>
       <div class="product-card-footer">
-        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${HARDBOUND_PRICES.A6.toFixed(2)}</div><small class="wme-price-note">per notepad</small></div>
+        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${HARDBOUND_PRICES.A6.toFixed(2)}</div><small class="wme-price-note">per notepad (70 sheets)</small></div>
           <div class="card-qty-stepper"><button type="button" class="card-qty-btn wme-minus" aria-label="Decrease quantity">−</button><input class="card-qty-input wme-qty" type="number" min="1" max="99" value="1" aria-label="Quantity"><button type="button" class="card-qty-btn wme-plus" aria-label="Increase quantity">+</button></div>
         </div><button type="button" class="btn-card-add wme-add">+ Add to Cart</button>
       </div>`;
@@ -1654,7 +1654,7 @@ function renderHardboundGallery() {
     const unitPrice = () => HARDBOUND_PRICES[selectedSize()];
     const priceNote = card.querySelector('.wme-price-note');
     // Card price: one flat price per size.
-    const updatePrice = () => { price.textContent = `₱${unitPrice().toFixed(2)}`; priceNote.textContent = 'per notepad'; };
+    const updatePrice = () => { price.textContent = `₱${unitPrice().toFixed(2)}`; priceNote.textContent = 'per notepad (70 sheets)'; };
     hardboundCardUpdaters.push(() => { if (card.isConnected) updatePrice(); });
     updatePrice(); // right away, in case the cart already has A6 hardbound notepads
     function selectDesign(next, revealThumbnail = false) {
@@ -1725,7 +1725,7 @@ function renderHardboundGallery() {
         unitPrice:unitPrice(), quantity:count, subtotal:unitPrice()*count
       });
       renderCart(); showCheckoutSection(false);
-      showToast(`Added: ${count} × ${HARDBOUND_TITLES[code]} (${code}) for "${names}".`);
+      showAddedToast({ categoryKey:'hardbound' }, count, HARDBOUND_TITLES[code], code, names);
       readyForAnotherName(addBtn, input);
     });
     selectDesign(0); DOM.productGalleryGrid.appendChild(card);
@@ -1755,11 +1755,11 @@ const NOTECARD_SLIDER_TITLES = {
   ...Object.fromEntries(Array.from({length:10}, (_,i) => [`NCH_CC_${String(i).padStart(2,'0')}`, DESIGN_TITLES[`CC_${String(i).padStart(2,'0')}`]]))
 };
 const NOTECARD_SLIDER_GROUPS = [
-  {title:'Bloomstead', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_BLOOM_${String(i+1).padStart(2,'0')}`)},
   {title:'Minimalist Christmas Designs', category:'2x3.5', codes:Array.from({length:17},(_,i)=>`NCP_CM_${String(i+1).padStart(2,'0')}`)},
   {title:'Christmas Designs', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_CC_${String(i).padStart(2,'0')}`)},
-  {title:'Bloomstead', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCL_BLOOM_${String(i+1).padStart(2,'0')}`)},
-  {title:'Christmas Designs', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCH_CC_${String(i).padStart(2,'0')}`)}
+  {title:'Bloomstead', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_BLOOM_${String(i+1).padStart(2,'0')}`)},
+  {title:'Christmas Designs', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCH_CC_${String(i).padStart(2,'0')}`)},
+  {title:'Bloomstead', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCL_BLOOM_${String(i+1).padStart(2,'0')}`)}
 ];
 function renderNotecardSliderGallery(categoryKey) {
   if (!DOM.productGalleryGrid) return;
@@ -1788,7 +1788,7 @@ function renderNotecardSliderGallery(categoryKey) {
         <p class="wme-error" role="alert" hidden></p>
       </div>
       <div class="product-card-footer">
-        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${pricePerPack.toFixed(2)}</div><small>per pack of 24</small></div>
+        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${pricePerPack.toFixed(2)}</div><small>per pack (24 pcs)</small><small class="wme-pack-total" aria-live="polite" hidden></small></div>
           <div class="card-qty-stepper"><button type="button" class="card-qty-btn wme-minus" aria-label="Decrease packs">−</button><input class="card-qty-input wme-qty" type="number" min="1" max="99" value="1" aria-label="Number of packs"><button type="button" class="card-qty-btn wme-plus" aria-label="Increase packs">+</button></div>
         </div><button type="button" class="btn-card-add wme-add">+ Add to Cart</button>
       </div>`;
@@ -1832,10 +1832,13 @@ function renderNotecardSliderGallery(categoryKey) {
     card.querySelector('.wme-image-button').addEventListener('click', () => {
       const code = group.codes[index]; openImageLightbox(`images/${code}.webp?v=${IMG_VERSION}`, getTitle(code), code);
     });
-    const clampQty = () => { qty.value = String(Math.min(99, Math.max(1, parseInt(qty.value,10) || 1))); return Number(qty.value); };
-    card.querySelector('.wme-minus').addEventListener('click', () => { qty.value = Math.max(1,clampQty()-1); });
-    card.querySelector('.wme-plus').addEventListener('click', () => { qty.value = Math.min(99,clampQty()+1); });
+    const packTotal = card.querySelector('.wme-pack-total');
+    const showPackTotal = () => { const n = Math.min(99, parseInt(qty.value,10) || 1); packTotal.textContent = `${n} packs = ${n * NOTECARDS_PER_PACK} pcs`; packTotal.hidden = n < 2; };
+    const clampQty = () => { qty.value = String(Math.min(99, Math.max(1, parseInt(qty.value,10) || 1))); showPackTotal(); return Number(qty.value); };
+    card.querySelector('.wme-minus').addEventListener('click', () => { qty.value = Math.max(1,clampQty()-1); showPackTotal(); });
+    card.querySelector('.wme-plus').addEventListener('click', () => { qty.value = Math.min(99,clampQty()+1); showPackTotal(); });
     qty.addEventListener('change', clampQty);
+    qty.addEventListener('input', showPackTotal);
     const addBtn = card.querySelector('.wme-add');
     addBtn.addEventListener('click', () => {
       const input = card.querySelector('.notecard-slider-name');
@@ -1913,7 +1916,7 @@ function renderNotepadSliderGallery(categoryKey) {
         <div class="wme-char-count" aria-live="polite">0/${maxChars}</div>
       </div>
       <div class="product-card-footer">
-        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${unitPrice.toFixed(2)}</div><small>per notepad</small></div>
+        <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${unitPrice.toFixed(2)}</div><small>per notepad (30 sheets)</small></div>
           <div class="card-qty-stepper"><button type="button" class="card-qty-btn wme-minus" aria-label="Decrease quantity">−</button><input class="card-qty-input wme-qty" type="number" min="1" max="99" value="1" aria-label="Quantity"><button type="button" class="card-qty-btn wme-plus" aria-label="Increase quantity">+</button></div>
         </div><button type="button" class="btn-card-add wme-add">+ Add to Cart</button>
       </div>`;
@@ -2371,7 +2374,7 @@ const CATALOG_COPY = {
   },
   notecards: {
     title: 'Notecards',
-    subtitle: 'Personalized cards, 24 pcs per pack. Great as gift tags. 2×3.5 in ₱89 · 4×3 in ₱129'
+    subtitle: 'Personalized cards, sold per pack (24 pcs). Great as gift tags. 2×3.5 in ₱89 · 4×3 in ₱129'
   },
   envelopes: {
     title: 'Money Envelopes',
@@ -2501,8 +2504,7 @@ function addGalleryProductToCart(product, quantity = 1, isCustomized = false, cu
 
   renderCart();
   showCheckoutSection(false);
-  const customNote = isCustomized ? ` for "${trimmedText}"` : '';
-  showToast(`Added ${qty}× ${displayTitle} (${product.code})${customNote} to your cart.`);
+  showAddedToast({ categoryKey: isNotecards ? 'notecards' : 'notepads', cardCount: product.cardCount }, qty, displayTitle, product.code, trimmedText);
 }
 
 
@@ -2625,6 +2627,37 @@ function computeOrderTotals() {
   return { productTotal, envelopePcs, envelopeShort, freeItems, freeText, hasFreeItems: freeItems.length > 0, nextTier };
 }
 
+// ----------------------------------------------------------------------------
+// Units of measure: how each product is counted wherever a quantity is shown
+// (add-to-cart message, cart, checkout, order summary, order image, order sheet).
+// Notecards are sold per pack, notepads per notepad, money envelopes per piece.
+// ----------------------------------------------------------------------------
+const NOTECARDS_PER_PACK = 24;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// Short form, e.g. "2 packs (48 pcs)", "2 notepads", "2 pcs".
+function qtyText(item, qty) {
+  if (item.categoryKey === 'notecards') return `${plural(qty, 'pack')} (${qty * (item.cardCount || NOTECARDS_PER_PACK)} pcs)`;
+  if (item.categoryKey === 'envelopes') return plural(qty, 'pc');
+  return plural(qty, 'notepad');
+}
+// Full form, which also says what is inside a notepad, e.g. "2 notepads (30 sheets each)".
+function qtyTextFull(item, qty) {
+  if (item.categoryKey === 'notecards' || item.categoryKey === 'envelopes') return qtyText(item, qty);
+  return `${qtyText(item, qty)} (${item.sheetCount || 30} sheets${qty === 1 ? '' : ' each'})`;
+}
+// Price and contents of one unit, shown under each product in the cart.
+function cartGroupSpec(item) {
+  const price = `₱${Number(item.unitPrice).toLocaleString('en-PH')}`;
+  if (item.categoryKey === 'envelopes') return `${price} per piece${item.bulkPrice ? ' (5+ price)' : ''}`;
+  if (item.categoryKey === 'notecards') return `${price} per pack (${item.cardCount || NOTECARDS_PER_PACK} pcs) • 220 gsm • name is free`;
+  if (item.categoryKey === 'hardbound') return `${price} per notepad • ${item.sheetCount || 70} sheets • cover name is free`;
+  return `${price} per notepad • ${item.sheetCount || 30} sheets • name is free`;
+}
+// One message for every product after "Add to Cart".
+function showAddedToast(item, qty, title, code, name, tip = '') {
+  showToast(`Added ${qtyText(item, qty)} · ${title} (${code})${name ? ` for "${name}"` : ''}.${tip}`);
+}
+
 // Lines with the same design, size and paper are shown together, with one row per name.
 function groupCartItems() {
   const groups = [];
@@ -2645,14 +2678,6 @@ function groupCartItems() {
 function cartItemNameLabel(item) {
   const label = (item.nameLabel || (item.isCustomized ? item.customText : '') || '').trim();
   return label;
-}
-
-function cartGroupSpec(item) {
-  if (item.categoryKey === 'envelopes') return `Per piece • ${peso(item.unitPrice)} / pc${item.bulkPrice ? ' (5+ price)' : ''}`;
-  if (item.categoryKey === 'hardbound') return `${item.dimensions} • 70 sheets • Free cover personalization`;
-  if (item.hasSheets) return `${item.dimensions} • ${item.sheetCount} sheets • Free personalization`;
-  if (item.cardCount || item.categoryKey === 'notecards') return `${item.dimensions || ''} • ${item.cardCount || 24} pcs (220 gsm) • Free personalization`;
-  return item.dimensions || '';
 }
 
 function renderPromoAndChecks(totals) {
@@ -2689,16 +2714,14 @@ function renderCart() {
   applyHardboundPricing();
   refreshEnvelopeCardPrices();
   refreshHardboundCardPrices();
-  const totalUnits = appState.cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
   const groups = groupCartItems();
   const totals = computeOrderTotals();
 
-  if (DOM.headerCartCount) DOM.headerCartCount.textContent = totalUnits;
-  if (DOM.cartCountBadge) {
-    DOM.cartCountBadge.textContent = `${groups.length} Item${groups.length === 1 ? '' : 's'}${totalUnits > 0 ? ` (${totalUnits} pcs)` : ''}`;
-  }
+  // Counters count designs only: packs, notepads and pieces are never added together.
+  if (DOM.headerCartCount) DOM.headerCartCount.textContent = groups.length;
+  if (DOM.cartCountBadge) DOM.cartCountBadge.textContent = plural(groups.length, 'item');
   const mobileCount = document.getElementById('mobileCartCount');
-  if (mobileCount) mobileCount.textContent = `${totalUnits} item${totalUnits === 1 ? '' : 's'}`;
+  if (mobileCount) mobileCount.textContent = plural(groups.length, 'item');
   const mobileTotal = document.getElementById('mobileCartTotal');
   if (mobileTotal) mobileTotal.textContent = peso(totals.productTotal);
   const checkoutBtn = document.getElementById('btnCheckout');
@@ -2740,7 +2763,7 @@ function renderCart() {
       return `
         <li class="cart-name-row">
           ${labelHtml}
-          <span class="cart-name-qty">${line.quantity} × ${peso(line.unitPrice)}</span>
+          <span class="cart-name-qty">${qtyText(line, line.quantity)}</span>
           <span class="cart-name-sub">${peso(line.subtotal)}</span>
           <button type="button" class="cart-name-remove" onclick="window.removeCartItem('${line.id}')" title="Remove this name" aria-label="Remove ${escapeHtml(label || 'this line')}">✕</button>
         </li>`;
@@ -2759,7 +2782,7 @@ function renderCart() {
       </div>
       <ul class="cart-name-list" aria-label="Names for this design">${nameRows}</ul>
       <div class="cart-item-footer">
-        <div class="cart-item-qty-price">${group.quantity} pc${group.quantity === 1 ? '' : 's'}${group.items.length > 1 ? ` · ${group.items.length} names` : ''}</div>
+        <div class="cart-item-qty-price">Total: ${qtyTextFull(item, group.quantity)}${group.items.length > 1 ? ` · ${group.items.length} names` : ''}</div>
         <span class="cart-item-subtotal">${peso(group.subtotal)}</span>
       </div>
     `;
@@ -2880,8 +2903,32 @@ function orderGroupNamesText(group) {
   if (named.length === 0) return '';
   return group.items.map(line => {
     const label = cartItemNameLabel(line) || 'No name';
-    return `${label} ×${line.quantity}`;
-  }).join(', ');
+    return `${label}: ${qtyText(line, line.quantity)}`;
+  }).join('; ');
+}
+
+// What is in the order, one entry per design (checkout list, order summary and order image).
+function orderLines() {
+  return groupCartItems().map(group => {
+    const item = group.first;
+    const title = item.productTitle || DESIGN_TITLES[item.designCode] || '';
+    return {
+      title: item.sizeName,
+      design: `${item.designCode}${title ? ' · ' + title : ''}`,
+      names: orderGroupNamesText(group),
+      qtyText: qtyTextFull(item, group.quantity),
+      amount: group.subtotal
+    };
+  });
+}
+function orderListHtml(lines) {
+  return `<ul class="order-list">${lines.map(line => `
+    <li>
+      <div class="order-list-main"><strong>${escapeHtml(line.title)}</strong><span>${escapeHtml(line.design)}</span></div>
+      <span class="order-list-amount">${peso(line.amount)}</span>
+      <div class="order-list-qty">${escapeHtml(line.qtyText)}</div>
+      ${line.names ? `<div class="order-list-names">${escapeHtml(line.names)}</div>` : ''}
+    </li>`).join('')}</ul>`;
 }
 
 // Plain-text lines for the Google Sheet "orderItems" column (names and free promo items included).
@@ -2890,10 +2937,10 @@ function buildSheetOrderItemsText(totals) {
     const item = group.first;
     const title = item.productTitle || DESIGN_TITLES[item.designCode] || '';
     const names = orderGroupNamesText(group);
-    return `${idx + 1}. ${item.sizeName} - Design: ${item.designCode}${title ? ` ("${title}")` : ''}${names ? ` | Names: ${names}` : ''} | Qty: ${group.quantity} | ${peso(group.subtotal)}`;
+    return `${idx + 1}. ${item.sizeName} - Design: ${item.designCode}${title ? ` ("${title}")` : ''}${names ? ` | Names: ${names}` : ''} | Qty: ${qtyTextFull(item, group.quantity)} | ${peso(group.subtotal)}`;
   });
   totals.freeItems.forEach(it => {
-    lines.push(`${lines.length + 1}. FREE ${it.name} (Christmas promo, ask buyer for names/designs) | Qty: ${it.qty} | ${peso(0)}`);
+    lines.push(`${lines.length + 1}. FREE ${it.name} (Christmas promo, ask buyer for names/designs) | Qty: ${it.count} | ${peso(0)}`);
   });
   return lines.join('\n');
 }
@@ -2949,6 +2996,8 @@ function openCheckoutModal() {
     promoEl.textContent = totals.hasFreeItems ? `🎁 FREE: ${promoLabel(totals.freeItems)}` : '';
     promoEl.style.display = totals.hasFreeItems ? '' : 'none';
   }
+  const list = document.getElementById('checkoutOrderList');
+  if (list) list.innerHTML = orderListHtml(orderLines());
   const err = document.getElementById('checkoutSubmitError');
   if (err) err.hidden = true;
   if (DOM.btnSubmitOrder && !appState.submitting) DOM.btnSubmitOrder.innerHTML = 'Place order';
@@ -2987,9 +3036,10 @@ function buildJobOrderSlip(order) {
       ${row('Courier', c.courier)}
       ${row('Payment', c.payment)}
       ${row('Address', c.address)}
-      ${row('Items', order.itemsText)}
       ${order.freeItems.length ? row('Christmas freebie', promoLabel(order.freeItems)) : (order.freeNote ? row('Christmas freebie', order.freeNote) : '')}
     </div>
+    <h4 class="cs-order-title">Your order (${escapeHtml(order.itemsText)})</h4>
+    ${orderListHtml(order.lines)}
     <div class="cs-total"><span>Total</span><strong>${peso(order.total)}</strong></div>
     <p class="cs-note">Shipping fee is not included. We'll tell you the fee in chat before you pay. Please include <strong>${escapeHtml(order.refNo)}</strong> when you send your order summary.</p>`;
   const refText = document.getElementById('confirmRefText');
@@ -3075,21 +3125,20 @@ function drawOrderSummaryCanvas(order, logoImg) {
     y += 10; rule(y, 4, BLACK); y += 26;
 
     // Item breakdown
-    const qtyX = W - PAD - 210, amtX = W - PAD, itemW = qtyX - PAD - 50;
+    const amtX = W - PAD, itemW = amtX - PAD - 200;
     text('ITEM', PAD, y, `800 22px ${S}`, BLACK);
-    text('QTY', qtyX, y, `800 22px ${S}`, BLACK, 'right');
     text('AMOUNT', amtX, y, `800 22px ${S}`, BLACK, 'right');
     y += 38; rule(y); y += 18;
     const allLines = order.lines.concat(order.freeItems.map(it => ({
-      title: `FREE ${it.name}${it.name === 'A6 notepad' ? ' (30 sheets)' : ''}`, design: 'Christmas freebie · we will message you for names/designs', names: '', qty: it.qty, amount: 0
+      title: `FREE ${it.name}`, design: 'Christmas freebie · we will message you for names/designs', names: '', qtyText: it.count, amount: 0
     })));
     allLines.forEach((line, i) => {
       const titleLines = wrap(ctx, `${i + 1}. ${line.title}`, `700 27px ${S}`, itemW);
-      text(String(line.qty), qtyX, y, `700 27px ${S}`, BLACK, 'right');
       text(peso(line.amount), amtX, y, `700 27px ${S}`, BLACK, 'right');
       titleLines.forEach((ln, j) => text(ln, PAD, y + j * 36, `700 27px ${S}`, BLACK));
       y += titleLines.length * 36;
       wrap(ctx, line.design, `500 23px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `500 23px ${S}`, GREY); y += 32; });
+      wrap(ctx, `Quantity: ${line.qtyText}`, `800 24px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `800 24px ${S}`, BLACK); y += 34; });
       if (line.names) {
         wrap(ctx, `Names: ${line.names}`, `600 23px ${S}`, itemW).forEach(ln => { text(ln, PAD + 34, y + 2, `600 23px ${S}`, BLACK); y += 32; });
       }
@@ -3315,26 +3364,15 @@ async function submitJobOrder() {
   }
   const refNo = appState.pendingOrder.refNo;
   const groups = groupCartItems();
-  const pcs = appState.cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
   const order = {
     refNo,
     dateText: new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
     customer: { ...appState.customer },
-    itemsText: `${groups.length} item${groups.length === 1 ? '' : 's'} (${pcs} pc${pcs === 1 ? '' : 's'})`,
+    itemsText: plural(groups.length, 'item'),
     freeText: totals.freeText,
     freeItems: totals.freeItems.slice(),
     freeNote: '',
-    lines: groups.map(group => {
-      const item = group.first;
-      const title = item.productTitle || DESIGN_TITLES[item.designCode] || '';
-      return {
-        title: item.sizeName,
-        design: `${item.designCode}${title ? ' · ' + title : ''}`,
-        names: orderGroupNamesText(group),
-        qty: group.quantity,
-        amount: group.subtotal
-      };
-    }),
+    lines: orderLines(),
     total: totals.productTotal
   };
 
@@ -3633,7 +3671,7 @@ function showToast(message) {
   const toast = document.createElement('div');
   toast.className = 'toast' + (isAdded ? ' toast-added' : '');
   if (isAdded) {
-    const detail = message.replace(/ to order\.$/, '').replace(/^Added /, '');
+    const detail = message.replace(/^Added /, '');
     toast.innerHTML = `<div class="toast-check" aria-hidden="true">✓</div><div class="toast-title">Added to cart</div><div class="toast-detail"></div>`;
     toast.querySelector('.toast-detail').textContent = detail;
   } else {
@@ -3645,7 +3683,7 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
     setTimeout(() => toast.remove(), 300);
-  }, isAdded ? 2000 : 3200);
+  }, isAdded && message.length <= 90 ? 2000 : 3500); // longer messages (envelope tip) stay longer
 }
 
 // ============================================================================

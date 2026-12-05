@@ -5020,3 +5020,30 @@ select.form-control.is-choice { position: absolute; width: 1px; height: 1px; opa
   .freebie-rules { margin-top: 12px; gap: 8px; }
   .freebie-ship { margin: 10px 0; }
 }
+
+/* ---------- Units of measure (release 20261205-2) ---------- */
+/* Cart: each name shows its quantity ("2 packs (48 pcs)") under the name, at every width. */
+.cart-name-row, .cart-pane-body .cart-name-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
+.cart-name-label { grid-column: 1; grid-row: 1; }
+.cart-name-qty, .cart-pane-body .cart-name-qty { display: block; grid-column: 1; grid-row: 2; white-space: normal; }
+.cart-name-sub { grid-column: 2; grid-row: 1 / span 2; }
+.cart-name-remove { grid-column: 3; grid-row: 1 / span 2; }
+.cart-item-footer { gap: 10px; }
+.cart-item-footer .cart-item-qty-price { font-weight: 700; color: var(--ink); }
+.cart-item-footer .cart-item-subtotal { white-space: nowrap; }
+.wme-card .product-card-footer .wme-pack-total { font-weight: 700; color: var(--ink); }
+.wme-card .product-card-footer .wme-pack-total[hidden] { display: none; }
+/* "Your order" list in checkout and in the order summary */
+.checkout-order { margin-bottom: 18px; padding-bottom: 6px; border-bottom: 1px solid #E4DCCF; }
+.checkout-order h3, .cs-order-title { margin: 0 0 4px; font-size: 0.95rem; font-weight: 800; color: var(--ink); }
+.cs-order-title { margin-top: 14px; }
+.order-list { list-style: none; margin: 0; padding: 0; }
+.order-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 8px 0; border-top: 1px solid #F6F1EA; font-size: 0.875rem; color: var(--ink); overflow-wrap: anywhere; }
+.order-list li:first-child { border-top: 0; }
+.order-list-main strong { display: block; font-weight: 700; }
+.order-list-main span { display: block; color: var(--ink-70); }
+.order-list-amount { font-weight: 800; white-space: nowrap; }
+.order-list-qty { grid-column: 1 / -1; font-weight: 800; }
+.order-list-names { grid-column: 1 / -1; }
+/* Home tiles: the unit sits under the price */
+.arrive-tile .tile-unit { display: block; font-size: 0.8rem; font-weight: 600; line-height: 1.3; color: var(--ink-70); }

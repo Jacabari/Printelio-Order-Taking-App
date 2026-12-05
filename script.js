@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261205-3';
+const IMG_VERSION = '20261205-5';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -183,6 +183,11 @@ const DESIGN_TITLES = {
   'NP_NHD_A6_03': 'Gazette Botanical',
 
   // A5 Notepads
+  'NP_A5_FLR_1': 'Tulip Garden',
+  'NP_A5_FLR_2': 'Fern Whisper',
+  'NP_A5_FLR_3': 'Blossom Sky',
+  'NP_A5_FLR_4': 'Rainbow Bloom',
+  'NP_A5_FLR_5': 'Poppy Meadow',
   'Blue DP_A5': 'Cloud Nine Daily',
   'Pink DP_A5': 'Sweet Rose Daily',
   'Yellow DP_A5': 'Sunshine Glow Daily',
@@ -637,6 +642,61 @@ const PRODUCT_CATALOG = [
   },
 
   // A5 Notepads (5.8 × 8.3 in, 30 sheets, ₱109.00, free personalization)
+  {
+    code: 'NP_A5_FLR_1',
+    name: 'Tulip Garden',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Floral',
+    motif: 'Tulips & Butterfly'
+  },
+  {
+    code: 'NP_A5_FLR_2',
+    name: 'Fern Whisper',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Floral',
+    motif: 'Ferns & Wildflowers'
+  },
+  {
+    code: 'NP_A5_FLR_3',
+    name: 'Blossom Sky',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Floral',
+    motif: 'Peach Blossoms & Bird'
+  },
+  {
+    code: 'NP_A5_FLR_4',
+    name: 'Rainbow Bloom',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Floral',
+    motif: 'Rainbow, Clouds & Sun'
+  },
+  {
+    code: 'NP_A5_FLR_5',
+    name: 'Poppy Meadow',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Floral',
+    motif: 'Poppies & Cornflowers'
+  },
   {
     code: 'Blue DP_A5',
     name: 'Cloud Nine Daily',
@@ -1869,7 +1929,12 @@ function getNotepadSliderGroups(categoryKey) {
     return [{ title: title1, items: a }, { title: title2, items: b }].filter(g => g.items.length > 0);
   };
   if (categoryKey === '3x3') return split('Cat Series', p => p.tag === 'Cat Series', 'Everyday Notes');
-  if (categoryKey === 'A5') return split('Planners', p => /Planner/i.test(p.tag || ''), 'Vintage & Botanical');
+  if (categoryKey === 'A5') {
+    const floral = items.filter(p => p.code.startsWith('NP_A5_FLR_'));
+    const planners = items.filter(p => /Planner/i.test(p.tag || ''));
+    const rest = items.filter(p => !floral.includes(p) && !planners.includes(p));
+    return [{ title: 'Floral', items: floral }, { title: 'Planners', items: planners }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
+  }
   if (categoryKey === 'A6') {
     const byCode = new Map(items.map(p => [p.code, p]));
     const groups = [

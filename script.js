@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261202-2';
+const IMG_VERSION = '20261205-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -19,30 +19,51 @@ const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63
 // ============================================================================
 
 // ---------------------------------------------------------------------------
-// Christmas promo (free items based on the product total, shipping not included).
-// - Set FREE_PROMO_ON to false to switch it off right away.
+// Christmas Freebie (free items based on the product total, shipping not included).
+// - Set FREE_PROMO_ON to false to switch it off right away (also set PROMO_ON in the Apps Script).
 // - It also switches itself off automatically after PROMO_END_DATE (Philippine time).
+// - The cart shows what THIS order earns. When the order is placed, the Apps Script adds up the
+//   customer's unshipped orders and sends back the final freebies, which the confirmation shows.
 // - Tiers: highest first. Each tier lists everything the customer gets (not added on top of lower tiers).
 // ---------------------------------------------------------------------------
 const FREE_PROMO_ON = true;
 const PROMO_END_DATE = new Date('2026-12-12T23:59:59+08:00'); // Dec 12, 2026, 11:59:59 PM Philippine time
+// The two freebie sets. The keys must match PROMO_SETS in the Apps Script.
+const PROMO_SETS = {
+  cards: [
+    { qty: 12, unit: 'pcs', name: '2×3.5 notecards', label: '12 notecards (2×3.5)' }
+  ],
+  bonus: [
+    { qty: 8, unit: 'pcs', name: '4×3 notecards', label: '8 notecards (4×3)' },
+    { qty: 1, unit: '', name: 'A6 notepad', label: '1 A6 notepad (30 sheets)' }
+  ]
+};
 const PROMO_TIERS = [
-  { minTotal: 999, items: [
-    { qty: 12, unit: 'pcs', name: '2×3.5 notecards' },
-    { qty: 8,  unit: 'pcs', name: '4×3 notecards' },
-    { qty: 1,  unit: '',    name: 'A6 notepad' }
-  ] },
-  { minTotal: 299, items: [
-    { qty: 12, unit: 'pcs', name: '2×3.5 notecards' }
-  ] }
+  { minTotal: 999, items: PROMO_SETS.cards.concat(PROMO_SETS.bonus) },
+  { minTotal: 299, items: PROMO_SETS.cards }
 ];
-const PROMO_BANNER_TEXT = '🎁 Free 12 notecards (2×3.5) when you spend ₱299 · Spend ₱999 for even more · Until Dec 12';
+const PROMO_BANNER_TEXT = '🎄 Christmas Freebie until Dec 12';
+const FREEBIE_ALREADY_TEXT = 'Your current transaction already has its freebies.';
 
 function isPromoActive() {
   return FREE_PROMO_ON && Date.now() <= PROMO_END_DATE.getTime();
 }
+// Text saved in the Google Sheet.
 function promoItemsText(items) {
   return items.map(it => `${it.qty}${it.unit ? ' ' + it.unit : ''} ${it.name}`).join(' + ');
+}
+// Text the customer reads.
+function promoLabel(items) {
+  return items.map(it => it.label).join(' + ');
+}
+// Replaces the website's own guess with the final freebies sent back by the Apps Script.
+// An older script sends nothing back; the order then keeps what the cart showed.
+function applyFreebieReply(order, promo) {
+  if (!promo || !Array.isArray(promo.keys)) return;
+  const items = promo.keys.reduce((all, key) => all.concat(PROMO_SETS[key] || []), []);
+  order.freeItems = items;
+  order.freeText = items.length ? promoItemsText(items) : '';
+  order.freeNote = !items.length && promo.alreadyGiven ? FREEBIE_ALREADY_TEXT : '';
 }
 
 // Money envelopes are sold per piece, no minimum order. One paper only: 108 gsm.
@@ -2638,14 +2659,11 @@ function renderPromoAndChecks(totals) {
   const hint = document.getElementById('promoHint');
   if (hint) {
     let text = '';
-    if (isPromoActive() && appState.cart.length > 0) {
-      if (totals.hasFreeItems && totals.nextTier) {
-        text = `🎁 You get <strong>FREE ${totals.freeText}</strong>! Spend <strong>${peso(totals.nextTier.gap)} more</strong> (₱${totals.nextTier.minTotal} total) to get even more FREE items: ${promoItemsText(totals.nextTier.items)}.`;
-      } else if (totals.hasFreeItems) {
-        text = `🎁 You get <strong>FREE ${totals.freeText}</strong> with this order!`;
-      } else if (totals.nextTier) {
-        text = `🎁 Spend <strong>${peso(totals.nextTier.gap)} more</strong> to get FREE ${promoItemsText(totals.nextTier.items)}.`;
-      }
+    if (isPromoActive() && appState.cart.length > 0 && totals.nextTier) {
+      const gap = `<strong>₱${Math.ceil(totals.nextTier.gap).toLocaleString('en-PH')}</strong>`;
+      text = totals.hasFreeItems
+        ? `🎁 Add ${gap} for +8 notecards &amp; 1 A6 notepad`
+        : `🎁 Add ${gap} to get 12 free notecards`;
     }
     hint.innerHTML = text;
     hint.style.display = text ? 'block' : 'none';
@@ -2755,8 +2773,8 @@ function renderCart() {
       <div class="cart-free-tags-main">
         <span class="cart-free-tags-icon" aria-hidden="true">🎁</span>
         <div>
-          <div class="cart-item-title">FREE: ${escapeHtml(totals.freeText)}</div>
-          <div class="cart-item-spec-line">Free with your order. We'll ask you for the names and designs in chat.</div>
+          <div class="cart-item-title">FREE: ${escapeHtml(promoLabel(totals.freeItems))}</div>
+          <div class="cart-item-spec-line">Unshipped orders are combined. <button type="button" class="link-btn freebie-link" data-freebie-rules>See how</button></div>
         </div>
       </div>
       <span class="cart-item-subtotal">${peso(0)}</span>
@@ -2887,7 +2905,7 @@ const PHONE_LAYOUT_QUERY = '(max-width: 1023px)'; // below this width the cart i
 function isPhoneLayout() { return window.matchMedia && window.matchMedia(PHONE_LAYOUT_QUERY).matches; }
 
 function updateBodyScrollLock() {
-  const open = ['checkoutModal', 'jobOrderModal', 'imageLightboxModal'].some(id => {
+  const open = ['checkoutModal', 'jobOrderModal', 'imageLightboxModal', 'freebieModal'].some(id => {
     const el = document.getElementById(id); return el && el.classList.contains('active');
   }) || (isPhoneLayout() && document.body.classList.contains('cart-open'));
   document.body.style.overflow = open ? 'hidden' : '';
@@ -2928,7 +2946,7 @@ function openCheckoutModal() {
   if (totalEl) totalEl.textContent = peso(totals.productTotal);
   const promoEl = document.getElementById('checkoutModalPromo');
   if (promoEl) {
-    promoEl.textContent = totals.hasFreeItems ? `🎁 FREE ${totals.freeText} included` : '';
+    promoEl.textContent = totals.hasFreeItems ? `🎁 FREE: ${promoLabel(totals.freeItems)}` : '';
     promoEl.style.display = totals.hasFreeItems ? '' : 'none';
   }
   const err = document.getElementById('checkoutSubmitError');
@@ -2970,7 +2988,7 @@ function buildJobOrderSlip(order) {
       ${row('Payment', c.payment)}
       ${row('Address', c.address)}
       ${row('Items', order.itemsText)}
-      ${order.freeText ? row('Free promo items', order.freeText) : ''}
+      ${order.freeItems.length ? row('Christmas freebie', promoLabel(order.freeItems)) : (order.freeNote ? row('Christmas freebie', order.freeNote) : '')}
     </div>
     <div class="cs-total"><span>Total</span><strong>${peso(order.total)}</strong></div>
     <p class="cs-note">Shipping fee is not included. We'll tell you the fee in chat before you pay. Please include <strong>${escapeHtml(order.refNo)}</strong> when you send your order summary.</p>`;
@@ -3063,7 +3081,7 @@ function drawOrderSummaryCanvas(order, logoImg) {
     text('AMOUNT', amtX, y, `800 22px ${S}`, BLACK, 'right');
     y += 38; rule(y); y += 18;
     const allLines = order.lines.concat(order.freeItems.map(it => ({
-      title: `FREE ${it.name}`, design: 'Christmas promo · we will message you for names/designs', names: '', qty: it.qty, amount: 0
+      title: `FREE ${it.name}${it.name === 'A6 notepad' ? ' (30 sheets)' : ''}`, design: 'Christmas freebie · we will message you for names/designs', names: '', qty: it.qty, amount: 0
     })));
     allLines.forEach((line, i) => {
       const titleLines = wrap(ctx, `${i + 1}. ${line.title}`, `700 27px ${S}`, itemW);
@@ -3085,7 +3103,8 @@ function drawOrderSummaryCanvas(order, logoImg) {
     y += 76; rule(y, 4, BLACK); y += 28;
 
     // Notes
-    [[`Shipping fee is not included. We'll tell you the fee in chat before you pay.`, `700 25px ${S}`],
+    [...(order.freeNote ? [[order.freeNote, `700 25px ${S}`]] : []),
+     [`Shipping fee is not included. We'll tell you the fee in chat before you pay.`, `700 25px ${S}`],
      [`Send your order number (or this image) to Printelio on Messenger.`, `700 25px ${S}`],
      [`Please include ${order.refNo} when you send your order summary.`, `500 23px ${S}`]]
       .forEach(([note, font]) => {
@@ -3304,6 +3323,7 @@ async function submitJobOrder() {
     itemsText: `${groups.length} item${groups.length === 1 ? '' : 's'} (${pcs} pc${pcs === 1 ? '' : 's'})`,
     freeText: totals.freeText,
     freeItems: totals.freeItems.slice(),
+    freeNote: '',
     lines: groups.map(group => {
       const item = group.first;
       const title = item.productTitle || DESIGN_TITLES[item.designCode] || '';
@@ -3364,6 +3384,7 @@ async function submitJobOrder() {
     const result = await response.json();
     if (result && result.result === 'success') {
       saved = true;
+      applyFreebieReply(order, result.promo);
     } else {
       failReason = 'server';
       console.error('Order was not saved:', result);
@@ -3402,6 +3423,7 @@ async function submitJobOrder() {
   clearTimeout(toastTimer);
   if (DOM.toastContainer) DOM.toastContainer.innerHTML = '';
   buildJobOrderSlip(order);
+  showConfirmFreebie(order);
   const fallback = document.getElementById('confirmImageFallback');
   if (fallback) fallback.hidden = true;
   setImageSavedState(false);
@@ -3410,6 +3432,44 @@ async function submitJobOrder() {
   if (dialog) dialog.scrollTop = 0;
   updateBodyScrollLock();
   prepareOrderImage(order).catch(err => console.error('Order image error:', err));
+}
+
+function showConfirmFreebie(order) {
+  const el = document.getElementById('confirmFreebie');
+  if (!el) return;
+  const text = order.freeItems.length ? `🎁 FREE: ${promoLabel(order.freeItems)}` : (order.freeNote ? `🎁 ${order.freeNote}` : '');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+// Christmas Freebie rules: opened by every "See how".
+function openFreebieModal() {
+  const modal = document.getElementById('freebieModal');
+  if (!modal) return;
+  modal.classList.add('active');
+  updateBodyScrollLock();
+  const close = modal.querySelector('.modal-close-btn');
+  if (close) close.focus({ preventScroll: true });
+}
+function closeFreebieModal() {
+  const modal = document.getElementById('freebieModal');
+  if (!modal) return;
+  modal.classList.remove('active');
+  updateBodyScrollLock();
+}
+function initFreebie() {
+  const active = isPromoActive();
+  const banner = document.getElementById('promoBanner');
+  if (banner) {
+    banner.innerHTML = `${PROMO_BANNER_TEXT} · <button type="button" class="link-btn freebie-link" data-freebie-rules>See how</button>`;
+    banner.style.display = active ? '' : 'none';
+  }
+  const box = document.getElementById('freebieBox');
+  if (box) box.hidden = !active;
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-freebie-rules]')) { e.preventDefault(); openFreebieModal(); return; }
+    if (e.target.closest('[data-freebie-close]') || e.target.id === 'freebieModal') closeFreebieModal();
+  });
 }
 
 function closeModal() {
@@ -3682,7 +3742,10 @@ function initEventListeners() {
   // Trigger 3: Pressing the 'Escape' key on the keyboard
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' || e.key === 'Esc') {
-      if (DOM.imageLightboxModal && DOM.imageLightboxModal.classList.contains('active')) {
+      const rules = document.getElementById('freebieModal');
+      if (rules && rules.classList.contains('active')) {
+        closeFreebieModal();
+      } else if (DOM.imageLightboxModal && DOM.imageLightboxModal.classList.contains('active')) {
         closeImageLightbox();
       } else if (document.getElementById('checkoutModal').classList.contains('active')) {
         closeCheckoutModal();
@@ -3700,12 +3763,8 @@ document.addEventListener('DOMContentLoaded', () => {
   switchMainCatalog('hardbound');
   if (!openFromLink()) setAppView('arrive');
 
-  // 2. Promo banner (FREE notecards)
-  const promoBanner = document.getElementById('promoBanner');
-  if (promoBanner) {
-    promoBanner.textContent = PROMO_BANNER_TEXT;
-    promoBanner.style.display = isPromoActive() ? '' : 'none';
-  }
+  // 2. Christmas Freebie banner, box and rules pop-up
+  initFreebie();
 
   // 3. Render cart (updates badge count and sets up initial view)
   renderCart();

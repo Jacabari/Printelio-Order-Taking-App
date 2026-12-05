@@ -4974,3 +4974,49 @@ select.form-control.is-choice { position: absolute; width: 1px; height: 1px; opa
 .modal-backdrop .modal-dialog, .modal-backdrop.active .modal-dialog { transform: none !important; transition: opacity 0.15s ease !important; }
 .form-group, .custom-made-section, .design-selection-card { animation: none !important; }
 .catalog-pane .gallery-header-box .gallery-section-title { font-size: 2rem; }
+
+
+/* ==========================================================================
+   RELEASE 8 (Dec 5) — Christmas Freebie
+   ========================================================================== */
+.promo-banner .freebie-link { min-height: 28px; font-weight: 800; white-space: nowrap; }
+.cart-pane .cart-free-tags-card .freebie-link { display: inline; min-height: 0; padding: 8px 2px; font-size: inherit; line-height: inherit; }
+.cart-pane .cart-free-tags-card .cart-item-spec-line { font-size: 0.875rem; line-height: 1.5; }
+
+.freebie-box { margin-top: 12px; background: #fff; color: var(--ink); border: 1.5px solid var(--butter); border-radius: 16px; padding: 14px 18px 6px; }
+.freebie-box[hidden] { display: none; }
+.freebie-box h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.375rem; font-weight: 500; line-height: 1.2; color: var(--ink); }
+.freebie-box h2 span { display: block; font-family: var(--font-main); font-size: 0.875rem; font-weight: 400; color: var(--ink-70); margin-top: 2px; }
+.freebie-box ul { list-style: none; margin: 0; padding: 0; }
+.freebie-box li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.35; }
+.freebie-box .link-btn { font-size: 1rem; }
+
+.modal-backdrop.freebie-modal { z-index: 10040; }
+.modal-dialog.freebie-dialog { max-width: 480px; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; color: var(--ink); border-radius: 18px; padding: 20px; text-align: left; }
+.freebie-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.freebie-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.2; color: var(--ink); }
+.freebie-head p { margin: 4px 0 0; font-size: 0.875rem; color: var(--ink-70); }
+.freebie-head .modal-close-btn { flex: 0 0 44px; width: 44px; height: 44px; position: static; color: var(--ink); background: var(--cream); }
+.freebie-table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.4; }
+.freebie-table th, .freebie-table td { text-align: left; vertical-align: top; padding: 10px; border: 1px solid var(--line); color: var(--ink); }
+.freebie-table thead th { background: var(--butter); font-size: 0.875rem; font-weight: 700; }
+.freebie-table tbody th { width: 38%; font-weight: 700; }
+.freebie-rules { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 10px; font-size: 1rem; line-height: 1.45; color: var(--ink); }
+.freebie-rules strong { display: block; color: var(--ink); }
+.freebie-ship { margin: 14px 0; font-size: 0.875rem; font-style: italic; color: var(--ink-70); }
+.freebie-ok { width: 100%; min-height: 48px; font-size: 1rem; }
+
+.confirm-freebie { margin: 0; padding: 12px 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--butter); border-radius: 10px; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.confirm-freebie[hidden] { display: none; }
+@media print { .freebie-modal { display: none !important; } }
+/* the rules pop-up fits a phone screen without scrolling */
+@media (max-width: 480px) {
+  .modal-dialog.freebie-dialog { padding: 16px; }
+  .freebie-head { margin-bottom: 10px; }
+  .freebie-head h2 { font-size: 1.25rem; }
+  .freebie-table, .freebie-rules { font-size: 0.9375rem; line-height: 1.35; }
+  .freebie-table th, .freebie-table td { padding: 8px; }
+  .freebie-table tbody th { width: 36%; }
+  .freebie-rules { margin-top: 12px; gap: 8px; }
+  .freebie-ship { margin: 10px 0; }
+}

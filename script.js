@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261205-5';
+const IMG_VERSION = '20261205-6';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -188,6 +188,24 @@ const DESIGN_TITLES = {
   'NP_A5_FLR_3': 'Blossom Sky',
   'NP_A5_FLR_4': 'Rainbow Bloom',
   'NP_A5_FLR_5': 'Poppy Meadow',
+  'NP_A5_IPN_1': 'Ipon Ladder',
+  'NP_A5_IPN_2': "Bantay's Ipon",
+  'NP_A5_IPN_3': 'Piggy Bank Ipon',
+  'NP_A5_IPN_4': 'Travel Fund Ipon',
+  'NP_A5_IPN_5': 'Home Fund Ipon',
+  'NP_A5_IPN_6': 'Pasko Ipon',
+  'NP_A5_IPN_7': 'Gadget Fund Ipon',
+  'NP_A5_IPN_8': 'Motor Fund Ipon',
+  'NP_A5_IPN_9': 'Build Fund Ipon',
+  'NP_A5_BNM_1': 'Bantay and Muning',
+  'NP_A5_BNM_2': 'Peekaboo Garden',
+  'NP_A5_BNM_3': 'Butterfly Chase',
+  'NP_A5_BNM_4': 'Rainy Day',
+  'NP_A5_BNM_5': 'Box Buddies',
+  'NP_A5_BNM_6': 'Garden Stroll',
+  'NP_A5_BNM_7': 'Pasko Buddies',
+  'NP_A5_BNM_8': 'Merienda Time',
+  'NP_A5_BNM_9': 'Study Buddies',
   'Blue DP_A5': 'Cloud Nine Daily',
   'Pink DP_A5': 'Sweet Rose Daily',
   'Yellow DP_A5': 'Sunshine Glow Daily',
@@ -696,6 +714,204 @@ const PRODUCT_CATALOG = [
     price: 109.00,
     tag: 'Floral',
     motif: 'Poppies & Cornflowers'
+  },
+  {
+    code: 'NP_A5_IPN_1',
+    name: 'Ipon Ladder',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Kitty and Coin Jar'
+  },
+  {
+    code: 'NP_A5_IPN_2',
+    name: "Bantay's Ipon",
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Dog and Cat Piggy Bank'
+  },
+  {
+    code: 'NP_A5_IPN_3',
+    name: 'Piggy Bank Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Pink Piggy Bank'
+  },
+  {
+    code: 'NP_A5_IPN_4',
+    name: 'Travel Fund Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Passport and Plane'
+  },
+  {
+    code: 'NP_A5_IPN_5',
+    name: 'Home Fund Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Little House'
+  },
+  {
+    code: 'NP_A5_IPN_6',
+    name: 'Pasko Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Christmas Coin Jar'
+  },
+  {
+    code: 'NP_A5_IPN_7',
+    name: 'Gadget Fund Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Gamer Kitty'
+  },
+  {
+    code: 'NP_A5_IPN_8',
+    name: 'Motor Fund Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Motorbike and Helmets'
+  },
+  {
+    code: 'NP_A5_IPN_9',
+    name: 'Build Fund Ipon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Ipon Ladder',
+    motif: 'Builder Pets and Hard Hats'
+  },
+  {
+    code: 'NP_A5_BNM_1',
+    name: 'Bantay and Muning',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Sleeping Pets, lined'
+  },
+  {
+    code: 'NP_A5_BNM_2',
+    name: 'Peekaboo Garden',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Dog and Kitten in Leaves, unlined'
+  },
+  {
+    code: 'NP_A5_BNM_3',
+    name: 'Butterfly Chase',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets and Butterfly, lined'
+  },
+  {
+    code: 'NP_A5_BNM_4',
+    name: 'Rainy Day',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets Under an Umbrella, unlined'
+  },
+  {
+    code: 'NP_A5_BNM_5',
+    name: 'Box Buddies',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets in a Box, unlined'
+  },
+  {
+    code: 'NP_A5_BNM_6',
+    name: 'Garden Stroll',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets Under Vines, lined'
+  },
+  {
+    code: 'NP_A5_BNM_7',
+    name: 'Pasko Buddies',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets with Parol, lined'
+  },
+  {
+    code: 'NP_A5_BNM_8',
+    name: 'Merienda Time',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets with Pandesal, unlined'
+  },
+  {
+    code: 'NP_A5_BNM_9',
+    name: 'Study Buddies',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Bantay and Muning',
+    motif: 'Pets and Books, lined'
   },
   {
     code: 'Blue DP_A5',
@@ -1930,10 +2146,12 @@ function getNotepadSliderGroups(categoryKey) {
   };
   if (categoryKey === '3x3') return split('Cat Series', p => p.tag === 'Cat Series', 'Everyday Notes');
   if (categoryKey === 'A5') {
+    const ipon = items.filter(p => p.code.startsWith('NP_A5_IPN_'));
+    const bantay = items.filter(p => p.code.startsWith('NP_A5_BNM_'));
     const floral = items.filter(p => p.code.startsWith('NP_A5_FLR_'));
     const planners = items.filter(p => /Planner/i.test(p.tag || ''));
-    const rest = items.filter(p => !floral.includes(p) && !planners.includes(p));
-    return [{ title: 'Floral', items: floral }, { title: 'Planners', items: planners }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
+    const rest = items.filter(p => !ipon.includes(p) && !bantay.includes(p) && !floral.includes(p) && !planners.includes(p));
+    return [{ title: 'Ipon Ladder', items: ipon }, { title: 'Bantay and Muning', items: bantay }, { title: 'Floral', items: floral }, { title: 'Planners', items: planners }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
   }
   if (categoryKey === 'A6') {
     const byCode = new Map(items.map(p => [p.code, p]));

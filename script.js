@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261205-6';
+const IMG_VERSION = '20261208-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -1687,12 +1687,8 @@ const WEDDING_ENVELOPE_TITLES = {
 };
 
 // After an item is added, clear the name box so the same design can be added again for someone else.
-// Name length limits (characters) for the text printed on each product.
-const HARDBOUND_NAME_LIMITS = { A6: 15, A5: 20 };
-// A5 hardbound is temporarily sold out (a new size is coming). Set to false to sell A5 again.
-const HARDBOUND_A5_SOLD_OUT = true;
-// Hardbound prices: A6 ₱199 each (no quantity discount). A5 is sold out for now (₱299 each).
-const HARDBOUND_PRICES = { A6: 199, A5: 299 };
+// Hardbound: A6 only, ₱199 each (no quantity discount). A5 hardbound is no longer sold.
+const HARDBOUND_PRICES = { A6: 199 };
 let hardboundCardUpdaters = []; // refresh each hardbound card's price when the cart changes
 function refreshHardboundCardPrices() { hardboundCardUpdaters.forEach(fn => fn()); }
 function hardboundA6Pcs() {
@@ -1708,9 +1704,6 @@ function applyHardboundPricing() {
     item.subtotal = item.unitPrice * item.quantity;
   });
 }
-const NOTEPAD_NAME_LIMITS = { '3x3': 10, 'A6': 10, 'A5': 10 };
-const NOTECARD_NAME_LIMITS = { '2x3.5': 15, '4x3': 20 };
-const ENVELOPE_NAME_LIMIT = 20;
 
 const ADD_ANOTHER_LABEL = '+ Add another name';
 function readyForAnotherName(button, nameInput) {
@@ -1720,18 +1713,6 @@ function readyForAnotherName(button, nameInput) {
   }
   if (button) button.textContent = ADD_ANOTHER_LABEL;
 }
-
-// Live character counter for slider name boxes (".wme-counted" input + ".wme-char-count" in the same form).
-document.addEventListener('input', (e) => {
-  const el = e.target;
-  if (!el || !el.classList || !el.classList.contains('wme-counted')) return;
-  const form = el.closest('.wme-form');
-  const counter = form ? form.querySelector('.wme-char-count') : null;
-  if (!counter) return;
-  counter.textContent = `${el.value.length}/${el.maxLength}`;
-  counter.classList.toggle('at-limit', el.value.length >= el.maxLength);
-  counter.classList.toggle('over-limit', el.value.length > el.maxLength);
-});
 
 let envelopeCardUpdaters = []; // refresh each envelope card's price when the cart changes
 function refreshEnvelopeCardPrices() { envelopeCardUpdaters.forEach(fn => fn()); }
@@ -1755,8 +1736,7 @@ function renderWeddingEnvelopeGallery() {
       <div class="wme-form">
         <div class="wme-paper-note">108 gsm paper</div>
         ${group.id === 'monogram' ? '<label class="wme-field">Monogram (2 letters, free) <input class="wme-monogram" maxlength="2" placeholder="e.g. JM" autocomplete="off" required></label>' : ''}
-        <label class="wme-field">${group.id === 'christmas' ? 'Names (free, 1 or 2 names)' : 'Names (free)'} <input class="wme-names wme-counted" maxlength="${ENVELOPE_NAME_LIMIT}" placeholder="${group.id === 'christmas' ? 'e.g. Julia or Julia & Marco' : 'e.g. Julia & Marco'}" autocomplete="off" required></label>
-        <div class="wme-char-count" aria-live="polite">0/${ENVELOPE_NAME_LIMIT}</div>
+        <label class="wme-field">${group.id === 'christmas' ? 'Names (free, 1 or 2 names)' : 'Names (free)'} <input class="wme-names" placeholder="${group.id === 'christmas' ? 'e.g. Julia or Julia & Marco' : 'e.g. Julia & Marco'}" autocomplete="off" required></label>
         ${group.id === 'christmas' ? '' : '<label class="wme-field">Wedding date <input class="wme-date" maxlength="80" placeholder="e.g. December 12, 2026" autocomplete="off" required></label>'}
         <p class="wme-error" role="alert" hidden></p>
       </div>
@@ -1835,12 +1815,12 @@ function renderWeddingEnvelopeGallery() {
       const date = dateInput ? dateInput.value.trim() : '';
       let invalid = null;
       if (monogramInput && !/^[A-Z]{2}$/.test(monogram)) invalid = monogramInput;
-      else if (!names || names.length > ENVELOPE_NAME_LIMIT) invalid = card.querySelector('.wme-names');
+      else if (!names) invalid = card.querySelector('.wme-names');
       else if (dateInput && !date) invalid = dateInput;
       if (invalid) {
         error.hidden = false;
         error.textContent = invalid === monogramInput ? 'Please enter exactly two letters for the monogram.'
-          : (invalid.classList.contains('wme-names') && names.length > ENVELOPE_NAME_LIMIT ? `Names can be up to ${ENVELOPE_NAME_LIMIT} characters only.` : 'Please fill in all the fields.');
+          : 'Please fill in all the fields.';
         invalid.focus(); return;
       }
       error.hidden = true;
@@ -1905,13 +1885,7 @@ function renderHardboundGallery() {
       <div class="wme-selected" aria-live="polite"></div>
       <div class="wme-thumbnails" aria-label="Choose hardbound notepad design"></div>
       <div class="wme-form">
-        <div class="wme-section-label">Size</div>
-        <div class="wme-paper-options">
-          <label><input type="radio" name="hardbound_size_${groupIndex}" value="A6" checked> A6 · ₱${HARDBOUND_PRICES.A6}</label>
-          <label class="${HARDBOUND_A5_SOLD_OUT ? 'is-sold-out' : ''}"><input type="radio" name="hardbound_size_${groupIndex}" value="A5"${HARDBOUND_A5_SOLD_OUT ? ' disabled aria-disabled="true"' : ''}> <span class="size-text">A5 · ₱${HARDBOUND_PRICES.A5}</span>${HARDBOUND_A5_SOLD_OUT ? ' <span class="sold-out-badge">Sold out</span>' : ''}</label>
-        </div>
-        <label class="wme-field">Name on cover (free) <input class="hardbound-name wme-counted" maxlength="${HARDBOUND_NAME_LIMITS.A6}" placeholder="e.g. Maria Clara" autocomplete="off" required></label>
-        <div class="wme-char-count" aria-live="polite">0/${HARDBOUND_NAME_LIMITS.A6}</div>
+        <label class="wme-field">Name on cover (free) <input class="hardbound-name" placeholder="e.g. Maria Clara" autocomplete="off" required></label>
         <p class="wme-error" role="alert" hidden></p>
       </div>
       <div class="product-card-footer">
@@ -1926,8 +1900,7 @@ function renderHardboundGallery() {
     const price = card.querySelector('.wme-price');
     const qty = card.querySelector('.wme-qty');
     const error = card.querySelector('.wme-error');
-    const selectedSize = () => card.querySelector(`input[name="hardbound_size_${groupIndex}"]:checked`).value;
-    const unitPrice = () => HARDBOUND_PRICES[selectedSize()];
+    const unitPrice = () => HARDBOUND_PRICES.A6;
     const priceNote = card.querySelector('.wme-price-note');
     // Card price: one flat price per size.
     const updatePrice = () => { price.textContent = `₱${unitPrice().toFixed(2)}`; priceNote.textContent = 'per notepad (70 sheets)'; };
@@ -1967,12 +1940,6 @@ function renderHardboundGallery() {
     card.querySelector('.wme-image-button').addEventListener('click', () => {
       const code = group.codes[index]; openImageLightbox(`images/${code}.webp?v=${IMG_VERSION}`, HARDBOUND_TITLES[code], code);
     });
-    const nameBox = card.querySelector('.hardbound-name');
-    const updateNameLimit = () => {
-      nameBox.maxLength = HARDBOUND_NAME_LIMITS[selectedSize()];
-      nameBox.dispatchEvent(new Event('input', { bubbles: true })); // refresh the 0/15 counter
-    };
-    card.querySelectorAll('.wme-paper-options input').forEach(radio => radio.addEventListener('change', () => { updatePrice(); updateNameLimit(); }));
     const clampQty = () => { qty.value = String(Math.min(99, Math.max(1, parseInt(qty.value,10) || 1))); return Number(qty.value); };
     card.querySelector('.wme-minus').addEventListener('click', () => { qty.value = Math.max(1, clampQty()-1); updatePrice(); });
     card.querySelector('.wme-plus').addEventListener('click', () => { qty.value = Math.min(99, clampQty()+1); updatePrice(); });
@@ -1983,11 +1950,8 @@ function renderHardboundGallery() {
       const input = card.querySelector('.hardbound-name');
       const names = input.value.trim();
       if (!names) { error.hidden = false; error.textContent = 'Please type the name to print.'; input.focus(); return; }
-      const nameLimit = HARDBOUND_NAME_LIMITS[selectedSize()];
-      if (names.length > nameLimit) { error.hidden = false; error.textContent = `The ${selectedSize()} cover fits up to ${nameLimit} characters. Please shorten the name.`; input.focus(); return; }
-      if (HARDBOUND_A5_SOLD_OUT && selectedSize() === 'A5') { error.hidden = false; error.textContent = 'A5 hardbound notepads are sold out for now. Please choose A6.'; return; }
       error.hidden = true;
-      const code = group.codes[index], size = selectedSize(), count = clampQty();
+      const code = group.codes[index], size = 'A6', count = clampQty();
       const customText = `Cover personalization: ${names}`;
       const existing = appState.cart.find(item => item.categoryKey === 'hardbound' && item.designCode === code && item.sizeId === `hardbound-${size.toLowerCase()}` && item.customText === customText);
       if (existing) { existing.quantity += count; existing.subtotal = existing.quantity * existing.unitPrice; }
@@ -2044,7 +2008,6 @@ function renderNotecardSliderGallery(categoryKey) {
   DOM.productGalleryGrid.classList.add('wme-gallery');
   const pricePerPack = categoryKey === '2x3.5' ? 89 : 129;
   const sizeName = categoryKey === '2x3.5' ? '2 × 3.5 in Notecards' : '4 × 3 in Notecards';
-  const maxChars = NOTECARD_NAME_LIMITS[categoryKey] || 15;
   groups.forEach((group, groupIndex) => {
     const card = document.createElement('article');
     card.className = 'product-card wme-card';
@@ -2059,8 +2022,7 @@ function renderNotecardSliderGallery(categoryKey) {
       <div class="wme-selected" aria-live="polite"></div>
       <div class="wme-thumbnails" aria-label="Choose notecard design"></div>
       <div class="wme-form">
-        <label class="wme-field">Name to print (free) <input class="notecard-slider-name wme-counted" maxlength="${maxChars}" placeholder="${categoryKey === '2x3.5' ? 'e.g. Maria C.' : 'e.g. Maria Clara'}" autocomplete="off" required></label>
-        <div class="wme-char-count" aria-live="polite">0/${maxChars}</div>
+        <label class="wme-field">Name to print (free) <input class="notecard-slider-name" placeholder="${categoryKey === '2x3.5' ? 'e.g. Maria C.' : 'e.g. Maria Clara'}" autocomplete="off" required></label>
         <p class="wme-error" role="alert" hidden></p>
       </div>
       <div class="product-card-footer">
@@ -2171,7 +2133,6 @@ function renderNotepadSliderGallery(categoryKey) {
   if (!DOM.productGalleryGrid) return;
   DOM.productGalleryGrid.innerHTML = '';
   DOM.productGalleryGrid.classList.add('wme-gallery');
-  const maxChars = NOTEPAD_NAME_LIMITS[categoryKey] || 10;
   const placeholder = 'e.g. Maria';
   const groups = getNotepadSliderGroups(categoryKey);
   if (groups.length === 0) {
@@ -2195,8 +2156,7 @@ function renderNotepadSliderGallery(categoryKey) {
       <div class="wme-selected" aria-live="polite"></div>
       <div class="wme-thumbnails" aria-label="Choose notepad design"></div>
       <div class="wme-form">
-        <label class="wme-field">Name to print (free, optional) <input class="notepad-slider-name wme-counted" maxlength="${maxChars}" placeholder="${placeholder}" autocomplete="off"></label>
-        <div class="wme-char-count" aria-live="polite">0/${maxChars}</div>
+        <label class="wme-field">Name to print (free, optional) <input class="notepad-slider-name" placeholder="${placeholder}" autocomplete="off"></label>
       </div>
       <div class="product-card-footer">
         <div class="product-card-footer-top"><div><div class="product-price wme-price">₱${unitPrice.toFixed(2)}</div><small>per notepad (30 sheets)</small></div>
@@ -2252,7 +2212,7 @@ function renderNotepadSliderGallery(categoryKey) {
     card.querySelector('.wme-plus').addEventListener('click', () => { qty.value = Math.min(99, clampQty() + 1); });
     qty.addEventListener('change', clampQty);
     addBtn.addEventListener('click', () => {
-      const text = nameInput.value.trim().slice(0, maxChars);
+      const text = nameInput.value.trim();
       addGalleryProductToCart(products[index], clampQty(), text.length > 0, text);
       readyForAnotherName(addBtn, nameInput);
     });
@@ -2312,7 +2272,6 @@ function renderProductGallery(categoryKey) {
     const isCollection = false; // Christmas Collections removed
     const hasFreePersonalization = true; // personalization is FREE on every product
     const is2x35 = (product.category === '2x3.5' || product.code.startsWith('NCP_'));
-    const notecardMaxChars = product.maxChars || (isNotecards ? (is2x35 ? NOTECARD_NAME_LIMITS['2x3.5'] : NOTECARD_NAME_LIMITS['4x3']) : 30);
     const notecardPlaceholder = isCollection ? 'e.g. The Santos Family / Maria Clara' : (is2x35 ? 'e.g. Maria C.' : 'e.g. Maria Clara');
     const nameHint = isNotecards ? '' : '<span class="card-custom-hint-text">Optional · leave blank for no name</span>';
 
@@ -2331,14 +2290,12 @@ function renderProductGallery(categoryKey) {
             class="card-custom-input" 
             id="inputCustText_${safeCode}" 
             placeholder="e.g. The Santos Family / Maria Clara" 
-            maxlength="30"
             autocomplete="off"
             required
             aria-required="true"
           />
           <div class="card-custom-helper-row">
             <span class="card-custom-hint-text">Personalization required for Christmas sets</span>
-            <span class="card-custom-char-counter" id="charCount_${safeCode}">0/30</span>
           </div>
           <div class="card-custom-error-msg" id="errCustText_${safeCode}" style="display: none;">
             Personalization is required for this Christmas Collection set. Please enter the custom name or text to print.
@@ -2360,12 +2317,10 @@ function renderProductGallery(categoryKey) {
             class="card-custom-input" 
             id="inputCustText_${safeCode}" 
             placeholder="${notecardPlaceholder}" 
-            maxlength="${notecardMaxChars}"
             autocomplete="off"
           />
           <div class="card-custom-helper-row">
             ${nameHint}
-            <span class="card-custom-char-counter" id="charCount_${safeCode}">0/${notecardMaxChars}</span>
           </div>
         </div>
       </div>
@@ -2394,7 +2349,6 @@ function renderProductGallery(categoryKey) {
             class="card-custom-input" 
             id="inputCustText_${safeCode}" 
             placeholder="e.g. Maria Clara / M. Santos" 
-            maxlength="50"
             autocomplete="off"
           />
           <div class="card-custom-error-msg" id="errCustText_${safeCode}" style="display: none;">
@@ -2516,22 +2470,12 @@ function renderProductGallery(categoryKey) {
       });
     }
 
-    const charCountEl = card.querySelector(`#charCount_${safeCode}`);
-
     if (inputCustText) {
       inputCustText.addEventListener('input', () => {
         const val = inputCustText.value;
         if (val.trim().length > 0) {
           inputCustText.classList.remove('has-error');
           if (errCustText) errCustText.style.display = 'none';
-        }
-        if (charCountEl && hasFreePersonalization) {
-          charCountEl.textContent = `${val.length}/${notecardMaxChars}`;
-          if (val.length >= notecardMaxChars) {
-            charCountEl.classList.add('at-limit');
-          } else {
-            charCountEl.classList.remove('at-limit');
-          }
         }
       });
     }
@@ -2649,7 +2593,7 @@ function toggleMobileMenu(open) {
 const CATALOG_COPY = {
   hardbound: {
     title: 'Hardbound Notepads',
-    subtitle: 'Personalized hardbound notepads, 70 sheets. A6 ₱199 · A5 sold out for now'
+    subtitle: 'Personalized hardbound notepads, A6, 70 sheets. ₱199 each'
   },
   notepads: {
     title: 'Notepads',

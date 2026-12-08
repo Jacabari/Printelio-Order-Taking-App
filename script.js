@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261208-1';
+const IMG_VERSION = '20261208-2';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -226,7 +226,6 @@ const DESIGN_TITLES = {
   'NCP_BLOOM_02': 'Bloomstead 02',
   'NCP_BLOOM_03': 'Bloomstead 03',
   'NCP_BLOOM_04': 'Bloomstead 04',
-  'NCP_BLOOM_05': 'Bloomstead 05',
   'NCP_BLOOM_06': 'Bloomstead 06',
   'NCP_BLOOM_07': 'Bloomstead 07',
   'NCP_BLOOM_08': 'Bloomstead 08',
@@ -238,7 +237,6 @@ const DESIGN_TITLES = {
   'NCL_BLOOM_02': 'Bloomstead 02',
   'NCL_BLOOM_03': 'Bloomstead 03',
   'NCL_BLOOM_04': 'Bloomstead 04',
-  'NCL_BLOOM_05': 'Bloomstead 05',
   'NCL_BLOOM_06': 'Bloomstead 06',
   'NCL_BLOOM_07': 'Bloomstead 07',
   'NCL_BLOOM_08': 'Bloomstead 08',
@@ -1139,23 +1137,7 @@ const PRODUCT_CATALOG = [
     isNewArrival: true,
     collection: 'bloomstead'
   },
-  {
-    code: 'NCP_BLOOM_05',
-    name: 'Bloomstead 05',
-    category: '2x3.5',
-    catalogType: 'notecards',
-    sizeName: '2×3.5 in Notecards',
-    dimensions: '2 × 3.5 in',
-    sheets: 24,
-    cardCount: 24,
-    gsm: 220,
-    freePersonalization: true,
-    price: 89.00,
-    tag: 'Botanical',
-    motif: 'Bloomstead Wildflower Garland 05',
-    isNewArrival: true,
-    collection: 'bloomstead'
-  },
+
   {
     code: 'NCP_BLOOM_06',
     name: 'Bloomstead 06',
@@ -1313,23 +1295,7 @@ const PRODUCT_CATALOG = [
     isNewArrival: true,
     collection: 'bloomstead'
   },
-  {
-    code: 'NCL_BLOOM_05',
-    name: 'Bloomstead 05',
-    category: '4x3',
-    catalogType: 'notecards',
-    sizeName: '4×3 in Notecards',
-    dimensions: '4 × 3 in',
-    sheets: 24,
-    cardCount: 24,
-    gsm: 220,
-    freePersonalization: true,
-    price: 129.00,
-    tag: 'Botanical',
-    motif: 'Bloomstead Botanical Landscape 05',
-    isNewArrival: true,
-    collection: 'bloomstead'
-  },
+
   {
     code: 'NCL_BLOOM_06',
     name: 'Bloomstead 06',
@@ -1997,9 +1963,9 @@ const NOTECARD_SLIDER_TITLES = {
 const NOTECARD_SLIDER_GROUPS = [
   {title:'Minimalist Christmas Designs', category:'2x3.5', codes:Array.from({length:17},(_,i)=>`NCP_CM_${String(i+1).padStart(2,'0')}`)},
   {title:'Christmas Designs', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_CC_${String(i).padStart(2,'0')}`)},
-  {title:'Bloomstead', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_BLOOM_${String(i+1).padStart(2,'0')}`)},
+  {title:'Bloomstead', category:'2x3.5', codes:Array.from({length:10},(_,i)=>`NCP_BLOOM_${String(i+1).padStart(2,'0')}`).filter(c=>c!=='NCP_BLOOM_05')},
   {title:'Christmas Designs', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCH_CC_${String(i).padStart(2,'0')}`)},
-  {title:'Bloomstead', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCL_BLOOM_${String(i+1).padStart(2,'0')}`)}
+  {title:'Bloomstead', category:'4x3', codes:Array.from({length:10},(_,i)=>`NCL_BLOOM_${String(i+1).padStart(2,'0')}`).filter(c=>c!=='NCL_BLOOM_05')}
 ];
 function renderNotecardSliderGallery(categoryKey) {
   if (!DOM.productGalleryGrid) return;

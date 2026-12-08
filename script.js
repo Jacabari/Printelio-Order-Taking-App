@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261208-2';
+const IMG_VERSION = '20261209-2';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -206,17 +206,24 @@ const DESIGN_TITLES = {
   'NP_A5_BNM_7': 'Pasko Buddies',
   'NP_A5_BNM_8': 'Merienda Time',
   'NP_A5_BNM_9': 'Study Buddies',
-  'Blue DP_A5': 'Cloud Nine Daily',
-  'Pink DP_A5': 'Sweet Rose Daily',
-  'Yellow DP_A5': 'Sunshine Glow Daily',
-  'WP1_A5': 'Pastel Weekly',
-  'WP2_A5': 'Berry Bloom Weekly',
-  'WP3_A5': 'Lavender Bloom Weekly',
-  'WP4_A5': 'Peach Bloom Weekly',
-  'WP5_A5': 'Garden Grid Weekly',
-  'WP6_A5': 'Paws & Garden Weekly',
-  'WP7_A5': 'Retro Rainbow Weekly',
-  'WP8_A5': 'Lilac Monster Weekly',
+  'NP_A5_WKP_1': 'Navy Garden Weekly Planner',
+  'NP_A5_WKP_2': 'Rainbow Tape Weekly Planner',
+  'NP_A5_WKP_3': 'Cat Garden Weekly Planner',
+  'NP_A5_WKP_4': 'Lavender Octopus Weekly Planner',
+  'NP_A5_WKP_5': 'Cartoon Weekly Planner, Pink',
+  'NP_A5_WKP_6': 'Cartoon Weekly Planner, Purple',
+  'NP_A5_WKP_7': 'Cartoon Weekly Planner, Hot Pink',
+  'NP_A5_WKP_8': 'Cartoon Weekly Planner, Salmon',
+  'NP_A5_WKP_9': 'Tulip Weekly Planner',
+  'NP_A5_DLP_1': 'Pink Bow Daily Planner',
+  'NP_A5_DLP_2': 'Blue Bow Daily Planner',
+  'NP_A5_DLP_3': 'Autumn Leaf Daily Planner',
+  'NP_A5_DLP_4': 'Cactus Daily Planner',
+  'NP_A5_DLP_5': 'Forest Trail Daily Planner',
+  'NP_A5_DLP_6': 'Garage Daily Planner',
+  'NP_A5_DLP_7': 'Ocean Anchor Daily Planner',
+  'NP_A5_DLP_8': 'Kitten Paws Daily Planner',
+  'NP_A5_DLP_9': 'Tulip Daily Planner',
   'NP_NHD_A5_01': 'Vintage Parchment Scroll',
   'NP_NHD_A5_02': "Explorer's Parchment",
   'NP_NHD_A5_03': 'Gazette Botanical',
@@ -912,125 +919,202 @@ const PRODUCT_CATALOG = [
     motif: 'Pets and Books, lined'
   },
   {
-    code: 'Blue DP_A5',
-    name: 'Cloud Nine Daily',
+    code: 'NP_A5_WKP_1',
+    name: 'Navy Garden Weekly Planner',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Cacti, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_2',
+    name: 'Rainbow Tape Weekly Planner',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Habit tracker, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_3',
+    name: 'Cat Garden Weekly Planner',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Three kittens, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_4',
+    name: 'Lavender Octopus Weekly Planner',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Octopus, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_5',
+    name: 'Cartoon Weekly Planner, Pink',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Cartoon, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_6',
+    name: 'Cartoon Weekly Planner, Purple',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Cartoon, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_7',
+    name: 'Cartoon Weekly Planner, Hot Pink',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Cartoon, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_8',
+    name: 'Cartoon Weekly Planner, Salmon',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Cartoon, one sheet per week"
+  },
+  {
+    code: 'NP_A5_WKP_9',
+    name: 'Tulip Weekly Planner',
+    category: 'A5',
+    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
+    dimensions: '5.8 × 8.3 in',
+    sheets: 30,
+    price: 109.00,
+    tag: 'Weekly Planner',
+    motif: "Floral, one sheet per week"
+  },
+  {
+    code: 'NP_A5_DLP_1',
+    name: 'Pink Bow Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
     tag: 'Daily Planner',
-    motif: 'Time Blocks & Priority Columns'
+    motif: "Bows, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'Pink DP_A5',
-    name: 'Sweet Rose Daily',
+    code: 'NP_A5_DLP_2',
+    name: 'Blue Bow Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
     tag: 'Daily Planner',
-    motif: 'Schedule, Water Tracker & Notes'
+    motif: "Bows, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'Yellow DP_A5',
-    name: 'Sunshine Glow Daily',
+    code: 'NP_A5_DLP_3',
+    name: 'Autumn Leaf Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
     tag: 'Daily Planner',
-    motif: 'Daily Goals & Affirmations'
+    motif: "Autumn leaves, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP1_A5',
-    name: 'Pastel Weekly',
+    code: 'NP_A5_DLP_4',
+    name: 'Cactus Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: '7-Day Spread with Habit Loop'
+    tag: 'Daily Planner',
+    motif: "Cacti, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP2_A5',
-    name: 'Berry Bloom Weekly',
+    code: 'NP_A5_DLP_5',
+    name: 'Forest Trail Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Time Matrix Mon-Sun'
+    tag: 'Daily Planner',
+    motif: "Forest trail, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP3_A5',
-    name: 'Lavender Bloom Weekly',
+    code: 'NP_A5_DLP_6',
+    name: 'Garage Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Weekly Wins & Next Priorities'
+    tag: 'Daily Planner',
+    motif: "Garage, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP4_A5',
-    name: 'Peach Bloom Weekly',
+    code: 'NP_A5_DLP_7',
+    name: 'Ocean Anchor Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Ultra Clean Grid Layout'
+    tag: 'Daily Planner',
+    motif: "Ocean anchor, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP5_A5',
-    name: 'Garden Grid Weekly',
+    code: 'NP_A5_DLP_8',
+    name: 'Kitten Paws Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Eisenhower Urgent/Important Quadrants'
+    tag: 'Daily Planner',
+    motif: "Kitten paws, Today's Focus, To Do List & Notes"
   },
   {
-    code: 'WP6_A5',
-    name: 'Paws & Garden Weekly',
+    code: 'NP_A5_DLP_9',
+    name: 'Tulip Daily Planner',
     category: 'A5',
     sizeName: 'A5 Notepad (5.8 × 8.3 in)',
     dimensions: '5.8 × 8.3 in',
     sheets: 30,
     price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Expanded Checklists for 7 Days'
-  },
-  {
-    code: 'WP7_A5',
-    name: 'Retro Rainbow Weekly',
-    category: 'A5',
-    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
-    dimensions: '5.8 × 8.3 in',
-    sheets: 30,
-    price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Bullet Journal Dot Columns'
-  },
-  {
-    code: 'WP8_A5',
-    name: 'Lilac Monster Weekly',
-    category: 'A5',
-    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
-    dimensions: '5.8 × 8.3 in',
-    sheets: 30,
-    price: 109.00,
-    tag: 'Weekly Planner',
-    motif: 'Sprint Goals & Project Tracking'
+    tag: 'Daily Planner',
+    motif: "Tulips, Today's Focus, To Do List & Notes"
   },
   {
     code: 'NP_NHD_A5_01',
@@ -2077,9 +2161,10 @@ function getNotepadSliderGroups(categoryKey) {
     const ipon = items.filter(p => p.code.startsWith('NP_A5_IPN_'));
     const bantay = items.filter(p => p.code.startsWith('NP_A5_BNM_'));
     const floral = items.filter(p => p.code.startsWith('NP_A5_FLR_'));
-    const planners = items.filter(p => /Planner/i.test(p.tag || ''));
-    const rest = items.filter(p => !ipon.includes(p) && !bantay.includes(p) && !floral.includes(p) && !planners.includes(p));
-    return [{ title: 'Ipon Ladder', items: ipon }, { title: 'Bantay and Muning', items: bantay }, { title: 'Floral', items: floral }, { title: 'Planners', items: planners }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
+    const weekly = items.filter(p => p.code.startsWith('NP_A5_WKP_'));
+    const daily = items.filter(p => p.code.startsWith('NP_A5_DLP_'));
+    const rest = items.filter(p => !weekly.includes(p) && !daily.includes(p) && !ipon.includes(p) && !bantay.includes(p) && !floral.includes(p) );
+    return [{ title: 'Weekly Planner', items: weekly }, { title: 'Daily Planner', items: daily }, { title: 'Ipon Ladder', items: ipon }, { title: 'Bantay and Muning', items: bantay }, { title: 'Floral', items: floral }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
   }
   if (categoryKey === 'A6') {
     const byCode = new Map(items.map(p => [p.code, p]));

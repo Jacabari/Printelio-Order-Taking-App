@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261209-2';
+const IMG_VERSION = '20261210-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -178,9 +178,6 @@ const DESIGN_TITLES = {
   'NP_A6_PET_9': 'Hamster Hideout',
   'NP_A6_PET_10': 'Pink Gingham Kitty',
   'NP_A6_PET_11': 'Calico Banner',
-  'NP_NHD_A6_01': 'Vintage Parchment Scroll',
-  'NP_NHD_A6_02': "Explorer's Parchment",
-  'NP_NHD_A6_03': 'Gazette Botanical',
 
   // A5 Notepads
   'NP_A5_FLR_1': 'Tulip Garden',
@@ -224,9 +221,6 @@ const DESIGN_TITLES = {
   'NP_A5_DLP_7': 'Ocean Anchor Daily Planner',
   'NP_A5_DLP_8': 'Kitten Paws Daily Planner',
   'NP_A5_DLP_9': 'Tulip Daily Planner',
-  'NP_NHD_A5_01': 'Vintage Parchment Scroll',
-  'NP_NHD_A5_02': "Explorer's Parchment",
-  'NP_NHD_A5_03': 'Gazette Botanical',
 
   // Notecards 2x3.5 in (Portrait) - Bloomstead 01 to 10
   'NCP_BLOOM_01': 'Bloomstead 01',
@@ -507,39 +501,6 @@ const PRODUCT_CATALOG = [
     price: 59.00,
     tag: 'Fruit Motif',
     motif: 'Watercolor Lemon Sprig'
-  },
-  {
-    code: 'NP_NHD_A6_01',
-    name: 'Vintage Parchment Scroll',
-    category: 'A6',
-    sizeName: 'A6 Notepad (4 × 5.8 in)',
-    dimensions: '4 × 5.8 in',
-    sheets: 30,
-    price: 59.00,
-    tag: 'Vintage',
-    motif: 'Parchment Scroll & Antique Script'
-  },
-  {
-    code: 'NP_NHD_A6_02',
-    name: "Explorer's Parchment",
-    category: 'A6',
-    sizeName: 'A6 Notepad (4 × 5.8 in)',
-    dimensions: '4 × 5.8 in',
-    sheets: 30,
-    price: 59.00,
-    tag: 'Vintage',
-    motif: 'Aged Cartography & Explorer Motif'
-  },
-  {
-    code: 'NP_NHD_A6_03',
-    name: 'Gazette Botanical',
-    category: 'A6',
-    sizeName: 'A6 Notepad (4 × 5.8 in)',
-    dimensions: '4 × 5.8 in',
-    sheets: 30,
-    price: 59.00,
-    tag: 'Botanical',
-    motif: 'Vintage Newspaper & Botanical Flora'
   },
 
   {
@@ -1115,39 +1076,6 @@ const PRODUCT_CATALOG = [
     price: 109.00,
     tag: 'Daily Planner',
     motif: "Tulips, Today's Focus, To Do List & Notes"
-  },
-  {
-    code: 'NP_NHD_A5_01',
-    name: 'Vintage Parchment Scroll',
-    category: 'A5',
-    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
-    dimensions: '5.8 × 8.3 in',
-    sheets: 30,
-    price: 109.00,
-    tag: 'Vintage',
-    motif: 'Parchment Scroll & Antique Script'
-  },
-  {
-    code: 'NP_NHD_A5_02',
-    name: "Explorer's Parchment",
-    category: 'A5',
-    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
-    dimensions: '5.8 × 8.3 in',
-    sheets: 30,
-    price: 109.00,
-    tag: 'Vintage',
-    motif: 'Aged Cartography & Explorer Motif'
-  },
-  {
-    code: 'NP_NHD_A5_03',
-    name: 'Gazette Botanical',
-    category: 'A5',
-    sizeName: 'A5 Notepad (5.8 × 8.3 in)',
-    dimensions: '5.8 × 8.3 in',
-    sheets: 30,
-    price: 109.00,
-    tag: 'Botanical',
-    motif: 'Vintage Newspaper & Botanical Flora'
   },
 
   // ==========================================================================
@@ -2164,7 +2092,7 @@ function getNotepadSliderGroups(categoryKey) {
     const weekly = items.filter(p => p.code.startsWith('NP_A5_WKP_'));
     const daily = items.filter(p => p.code.startsWith('NP_A5_DLP_'));
     const rest = items.filter(p => !weekly.includes(p) && !daily.includes(p) && !ipon.includes(p) && !bantay.includes(p) && !floral.includes(p) );
-    return [{ title: 'Weekly Planner', items: weekly }, { title: 'Daily Planner', items: daily }, { title: 'Ipon Ladder', items: ipon }, { title: 'Bantay and Muning', items: bantay }, { title: 'Floral', items: floral }, { title: 'Vintage & Botanical', items: rest }].filter(g => g.items.length > 0);
+    return [{ title: 'Weekly Planner', items: weekly }, { title: 'Daily Planner', items: daily }, { title: 'Ipon Ladder', items: ipon }, { title: 'Bantay and Muning', items: bantay }, { title: 'Floral', items: floral }, { title: 'More designs', items: rest }].filter(g => g.items.length > 0);
   }
   if (categoryKey === 'A6') {
     const byCode = new Map(items.map(p => [p.code, p]));
@@ -2172,8 +2100,7 @@ function getNotepadSliderGroups(categoryKey) {
       { title: 'Characters', codes: ['NP_A6_Cinnamoroll', 'NP_A6_HelloKitty', 'NP_A6_Kuromi'] },
       { title: 'Kitty Corner', codes: ['NP_A6_PET_4', 'NP_A6_PET_5', 'NP_A6_PET_10', 'NP_A6_PET_11'] },
       { title: 'Pups & Pals', codes: ['NP_A6_PET_6', 'NP_A6_PET_7', 'NP_A6_PET_8', 'NP_A6_PET_9'] },
-      { title: 'Florals & Fresh', codes: ['NP_A6_FLR_1', 'NP_A6_FLR_2', 'NP_A6_FLR_3', 'NP_A6_Flower', 'NP_A6_ToDoList', 'NP_A6_Lemon'] },
-      { title: 'Vintage', codes: ['NP_NHD_A6_01', 'NP_NHD_A6_02', 'NP_NHD_A6_03'] }
+      { title: 'Florals & Fresh', codes: ['NP_A6_FLR_1', 'NP_A6_FLR_2', 'NP_A6_FLR_3', 'NP_A6_Flower', 'NP_A6_ToDoList', 'NP_A6_Lemon'] }
     ];
     return groups.map(g => ({ title: g.title, items: g.codes.map(c => byCode.get(c)).filter(Boolean) })).filter(g => g.items.length > 0);
   }

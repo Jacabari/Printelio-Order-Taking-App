@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261210-1';
+const IMG_VERSION = '20261212-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -27,7 +27,7 @@ const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63
 // - Tiers: highest first. Each tier lists everything the customer gets (not added on top of lower tiers).
 // ---------------------------------------------------------------------------
 const FREE_PROMO_ON = true;
-const PROMO_END_DATE = new Date('2026-12-12T23:59:59+08:00'); // Dec 12, 2026, 11:59:59 PM Philippine time
+const PROMO_END_DATE = new Date('2026-12-18T23:59:59+08:00'); // Dec 18, 2026, 11:59:59 PM Philippine time (extended from Dec 12)
 // The two freebie sets. The keys must match PROMO_SETS in the Apps Script.
 const PROMO_SETS = {
   cards: [
@@ -42,7 +42,7 @@ const PROMO_TIERS = [
   { minTotal: 999, items: PROMO_SETS.cards.concat(PROMO_SETS.bonus) },
   { minTotal: 299, items: PROMO_SETS.cards }
 ];
-const PROMO_BANNER_TEXT = '🎄 Christmas Freebie until Dec 12';
+const PROMO_BANNER_TEXT = '🎄 Christmas Freebie extended until Dec 18';
 const FREEBIE_ALREADY_TEXT = 'Your current transaction already has its freebies.';
 
 function isPromoActive() {

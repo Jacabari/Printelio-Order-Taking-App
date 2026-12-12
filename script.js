@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261212-1';
+const IMG_VERSION = '20261212-2';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -1830,8 +1830,10 @@ function renderWeddingEnvelopeGallery() {
   });
 }
 
-// Hardbound Notepads: two independent design sliders using existing envelope card styling.
+// Hardbound Notepads: independent design sliders using existing envelope card styling.
 const HARDBOUND_GROUPS = [
+  {title:'Hometown', codes:['HBNF_14','HBNF_15','HBNF_16','HBNF_17','HBNF_18','HBNF_19','HBNF_20','HBNF_21','HBNF_22','HBNF_23']},
+  {title:'Countryside', codes:['HBNM_12','HBNM_13','HBNM_14','HBNM_15','HBNM_16','HBNM_17','HBNM_18','HBNM_19','HBNM_20','HBNM_21']},
   {title:'Floral', codes:['HBNF_09','HBNF_10','HBNF_11','HBNF_12','HBNF_13']},
   {title:'Zen', codes:['HBNM_07','HBNM_08','HBNM_09','HBNM_10','HBNM_11']},
   {title:'Pastel Reverie', codes:['HBNF_01','HBNF_02','HBNF_03','HBNF_04','HBNF_05','HBNF_06','HBNF_07','HBNF_08']},
@@ -1843,7 +1845,11 @@ const HARDBOUND_TITLES = {
   HBNM_01:'Wild Wolf', HBNM_02:'Ocean Depths', HBNM_03:'Forest Edge',
   HBNM_04:'Copper Ridge', HBNM_05:'Emerald Horizon', HBNM_06:'Royal Eclipse',
   HBNF_09:'Tulip Garden', HBNF_10:'Fern Whisper', HBNF_11:'Blossom Sky', HBNF_12:'Rainbow Bloom', HBNF_13:'Poppy Meadow',
-  HBNM_07:'Quiet Monk', HBNM_08:'Summit Walker', HBNM_09:'Crimson Katana', HBNM_10:'Still Water', HBNM_11:'Misty Pagoda'
+  HBNM_07:'Quiet Monk', HBNM_08:'Summit Walker', HBNM_09:'Crimson Katana', HBNM_10:'Still Water', HBNM_11:'Misty Pagoda',
+  HBNF_14:'Window Nap', HBNF_15:'Sampaguita Basket', HBNF_16:'Calamansi Morning', HBNF_17:'Sari-sari Afternoon', HBNF_18:'Moth & Mallow',
+  HBNF_19:'Bangka at Dawn', HBNF_20:'Postal Blooms', HBNF_21:'Morning Pandesal', HBNF_22:'Hibiscus Garden', HBNF_23:'Potting Bench',
+  HBNM_12:'Aspin Hill', HBNM_13:'Cogon Breeze', HBNM_14:'Jeepney Stop', HBNM_15:'Haribon Ridge', HBNM_16:'Rice Terraces',
+  HBNM_17:'Barako Morning', HBNM_18:'Night Fishing', HBNM_19:'Mayon View', HBNM_20:'Carabao Walk', HBNM_21:'Workbench'
 };
 function renderHardboundGallery() {
   if (!DOM.productGalleryGrid) return;

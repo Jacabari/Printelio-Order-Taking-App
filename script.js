@@ -10,7 +10,7 @@
 
 // Product photo version: change this number whenever you replace a photo that keeps the same file name,
 // so returning visitors download the new picture instead of an old cached one.
-const IMG_VERSION = '20261213-1';
+const IMG_VERSION = '20261214-1';
 
 const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyQ63JdM0NYWq62f1ps1yv3CH6WvjKBW4nnKtxeaLuglPb-zg171kAjerHR86Nnh5OmJQ/exec";
 
@@ -3689,7 +3689,17 @@ async function submitJobOrder() {
   const dialog = document.getElementById('jobOrderDialog');
   if (dialog) dialog.scrollTop = 0;
   updateBodyScrollLock();
-  prepareOrderImage(order).catch(err => console.error('Order image error:', err));
+  prepareOrderImage(order).then(sendOrderImageToShop).catch(err => console.error('Order image error:', err));
+}
+
+// Sends a copy of the order summary image to the shop's email (through the Apps Script).
+// Runs quietly: the order is already saved, so the customer sees nothing if this fails.
+function sendOrderImageToShop(image) {
+  return fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'orderImage', referenceNo: image.refNo, image: image.dataUrl })
+  });
 }
 
 function showConfirmFreebie(order) {
